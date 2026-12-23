@@ -634,14 +634,8 @@
         id: 'standard',
         name: 'Standard',
         subtitle: 'Lo recibís en 24 a 72 horas',
-        carriers: 'Tiemsa, RYSA Encomiendas, aex, NSA Nuestra Señora de la Asunción, TSi Transportadora San Ignacio',
+        carriers: 'RYSA Encomiendas, aex, NSA Nuestra Señora de la Asunción, TSi Transportadora San Ignacio',
         logosHtml: `
-          <span class="inline-flex flex-col items-center px-1.5 py-0.5" title="Tiemsa">
-            <span class="text-[14px] font-black italic tracking-tight leading-none text-orange-600">
-              <span class="text-blue-900">T</span>iemsa
-            </span>
-            <span class="text-[7px] font-bold text-slate-500 uppercase tracking-tight leading-none mt-0.5">Servicios Logísticos</span>
-          </span>
           <span class="inline-flex flex-col items-center px-1.5 py-0.5" title="RYSA Encomiendas">
             <span class="text-[14px] font-black italic tracking-tighter text-red-600 leading-none border-l-2 border-red-600 pl-1">RYSA</span>
             <span class="text-[7px] font-extrabold text-blue-950 uppercase tracking-wider leading-none mt-0.5">Encomiendas</span>
@@ -1052,7 +1046,7 @@
           leftMain: 'INSTANTE',
           badgeBg: 'bg-[#16A34A] text-white',
           badgeIcon: 'fa-credit-card',
-          priceText: 'text-emerald-700'
+          priceText: 'text-emerald-800 bg-emerald-50 border border-emerald-300'
         },
         express: {
           border: 'border-orange-500',
@@ -1063,7 +1057,7 @@
           leftMain: '12 A 24 HORAS',
           badgeBg: 'bg-[#D99B00] text-slate-950',
           badgeIcon: 'fa-money-bill-wave',
-          priceText: 'text-orange-700'
+          priceText: 'text-orange-800 bg-orange-50 border border-orange-300'
         },
         standard: {
           border: 'border-red-600',
@@ -1074,7 +1068,7 @@
           leftMain: '24 A 72 HORAS',
           badgeBg: 'bg-[#16A34A] text-white',
           badgeIcon: 'fa-credit-card',
-          priceText: 'text-red-700'
+          priceText: 'text-red-800 bg-red-50 border border-red-300'
         },
         retiro: {
           border: 'border-amber-400',
@@ -1085,7 +1079,7 @@
           leftMain: 'AM - PM',
           badgeBg: 'bg-[#D99B00] text-slate-950',
           badgeIcon: 'fa-money-bill-wave',
-          priceText: 'text-amber-700'
+          priceText: 'text-amber-800 bg-amber-50 border border-amber-300'
         }
       };
 
@@ -1122,7 +1116,7 @@
 
             <div class="col-span-8 flex flex-col justify-between bg-white relative">
               <div class="flex items-center justify-between gap-2 px-2.5 pt-2">
-                <span class="font-extrabold text-xs sm:text-sm ${theme.priceText}">${priceDisplay}</span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-extrabold text-xs sm:text-sm ${theme.priceText}">${priceDisplay}</span>
                 <span class="w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${isSelected ? 'border-blue-900 bg-blue-900' : 'border-slate-300 bg-white'}">
                   ${isSelected ? '<i class="fa-solid fa-check text-white text-[8px]"></i>' : ''}
                 </span>
