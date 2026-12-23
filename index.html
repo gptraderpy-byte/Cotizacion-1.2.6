@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es-PY">
+<html lang="es-PY">https://gptraderpy-byte.github.io/Cotizacion-1.2.6/#p=eyJ2IjoiMyBob3JhcyIsInciOiI1OTU5ODE0NjUwMjUiLCJjIjoiQWxleGFuZHJvIER1YXJ0ZSIsImEiOiIiLCJzIjoic3RhbmRhcmQiLCJzYyI6eyJmbGFzaCI6MjIwMDAsImV4cHJlc3MiOjI1MDAwLCJzdGFuZGFyZCI6MjYwMDAsInJldGlybyI6MH0sImkiOlt7Im4iOiJOdWV2byBQcm9kdWN0byIsInEiOjEsInAiOjEwMDAwMCwiaW1nIjoiIn1dfQ
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -246,14 +246,17 @@
 
         <!-- Botones de Acción -->
         <div class="pt-2 space-y-2.5">
-          <button
-            type="button"
-            onclick="confirmViaWhatsApp()"
+          <a
+            id="btn-confirm-wa"
+            href="https://api.whatsapp.com/send?phone=595991915007"
+            target="_blank"
+            rel="noopener noreferrer"
+            onclick="return updateWhatsAppHref(this);"
             class="w-full py-3.5 px-4 rounded-xl bg-brand-wa hover:bg-brand-waDark active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-lg shadow-emerald-900/30 flex items-center justify-center gap-2 transition"
           >
             <i class="fa-brands fa-whatsapp text-xl"></i>
             <span>Confirmar pedido por WhatsApp</span>
-          </button>
+          </a>
 
           <button
             type="button"
@@ -1163,6 +1166,9 @@
         paymentBadge.className = 'inline-flex items-center gap-1 text-[9px] sm:text-[10px] font-extrabold px-2 py-0.5 rounded-full tracking-wide bg-[#D99B00] text-white';
         paymentBadge.innerHTML = `<i class="fa-solid fa-hand-holding-dollar"></i> ${selectedShip.payment}`;
       }
+
+      // Actualizar enlace directo de WhatsApp en el botón
+      updateWhatsAppHref(document.getElementById('btn-confirm-wa'));
     }
 
     function selectShipping(id) {
@@ -1445,13 +1451,31 @@
     }
 
     /**
-     * Abre WhatsApp con el mensaje pre-cargado directo al número remitente (+595991915007)
+     * Construye la URL más compatible de WhatsApp (api.whatsapp.com) hacia +595991915007
      */
-    function confirmViaWhatsApp() {
+    function getWhatsAppUrl() {
       const raw = (state.whatsapp || '').replace(/[^0-9]/g, '');
       const phone = (!raw || raw === '595981123456') ? '595991915007' : raw;
       const text = buildSummaryMessage();
-      const url = `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+      return `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(text)}`;
+    }
+
+    /**
+     * Actualiza el href del botón real <a> para evitar bloqueos de popups en celulares
+     */
+    function updateWhatsAppHref(anchorEl) {
+      const el = anchorEl || document.getElementById('btn-confirm-wa');
+      if (el) {
+        el.href = getWhatsAppUrl();
+      }
+      return true;
+    }
+
+    /**
+     * Abre WhatsApp con el mensaje pre-cargado directo al número remitente (+595991915007)
+     */
+    function confirmViaWhatsApp() {
+      const url = getWhatsAppUrl();
       window.open(url, '_blank', 'noopener,noreferrer');
     }
 
@@ -1481,10 +1505,7 @@
     }
 
     function copyShareableTextLink() {
-      const raw = (state.whatsapp || '').replace(/[^0-9]/g, '');
-      const phone = (!raw || raw === '595981123456') ? '595991915007' : raw;
-      const url = `https://wa.me/${phone}?text=${encodeURIComponent(buildSummaryMessage())}`;
-      copyText(url, 'Enlace de WhatsApp copiado');
+      copyText(getWhatsAppUrl(), 'Enlace de WhatsApp copiado');
     }
 
     /**
