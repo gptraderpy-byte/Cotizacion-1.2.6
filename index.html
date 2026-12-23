@@ -22,11 +22,15 @@
       clip-path: polygon(14% 0, 100% 0, 100% 100%, 0% 100%);
     }
     .radio-card {
-      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, filter 0.18s ease;
+    }
+    .radio-card:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.12);
     }
     .radio-card.selected {
-      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.15);
-      transform: translateY(-1px);
+      box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.18), 0 0 0 3px rgba(30, 58, 138, 0.12);
+      transform: translateY(-2px);
     }
     #toast {
       opacity: 0;
@@ -312,7 +316,7 @@
         paymentLabel: 'PAGO AL RECIBIR',
         paymentSlantBg: 'bg-[#D99B00] text-slate-950',
         paymentSummaryBadge: 'bg-amber-500/20 text-amber-300 border border-amber-500/40',
-        zeroLabel: 'Sin Costo. (Gs. 0)',
+        zeroLabel: 'Gratis (Gs. 0)',
         carriers: 'GADGET ENVÍOS',
         logosHtml: `
           <div class="inline-flex flex-col items-center justify-center py-0.5 leading-none">
@@ -349,13 +353,12 @@
         paymentLabel: 'PAGO ANTICIPADO',
         paymentSlantBg: 'bg-[#16A34A] text-white',
         paymentSummaryBadge: 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40',
-        zeroLabel: 'Sin Costo. (Gs. 0)',
+        zeroLabel: 'Gratis (Gs. 0)',
         carriers: 'RYSA • aex • NSA • TSi',
         logosHtml: `
           <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 py-1">
             <!-- RYSA ENCOMIENDAS -->
-            <a href="https://www.rysa.com.py/" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();" title="Ir a RYSA"
-              class="inline-flex flex-col items-center hover:opacity-80 transition leading-none">
+            <div class="inline-flex flex-col items-center leading-none">
               <div class="flex items-center gap-0.5">
                 <span class="inline-flex gap-[1.5px] items-center mr-0.5">
                   <span class="w-[1.5px] h-3 bg-[#E30613] block"></span>
@@ -366,28 +369,25 @@
                 <span class="text-[#E30613] font-black italic text-xs sm:text-sm tracking-tighter">RYSA</span>
               </div>
               <span class="text-[6.5px] font-extrabold text-[#1E3A8A] tracking-wider">ENCOMIENDAS</span>
-            </a>
+            </div>
 
             <!-- aex -->
-            <a href="https://www.aex.com.py/" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();" title="Ir a aex"
-              class="inline-flex flex-col items-center hover:opacity-80 transition leading-none">
+            <div class="inline-flex flex-col items-center leading-none">
               <span class="text-[#3B9AD9] font-black text-base sm:text-lg tracking-tighter lowercase -mb-0.5">aex</span>
               <span class="text-[6px] font-semibold text-[#3B9AD9] tracking-tight">acortando distancias</span>
-            </a>
+            </div>
 
             <!-- NSA -->
-            <a href="https://www.nsa.com.py/" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();" title="Ir a NSA"
-              class="inline-flex flex-col items-center hover:opacity-80 transition leading-none">
+            <div class="inline-flex flex-col items-center leading-none">
               <div class="relative inline-flex items-center">
                 <span class="text-[#0B3C8C] font-black italic text-sm sm:text-base tracking-tighter">NSA</span>
                 <span class="w-[2px] h-4 bg-[#E30613] rotate-[18deg] -ml-1.5 rounded-full"></span>
               </div>
               <span class="w-full h-[1.5px] bg-[#E30613] mt-[1px]"></span>
-            </a>
+            </div>
 
             <!-- TSi -->
-            <a href="https://www.tsi.com.py/" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();" title="Ir a TSi"
-              class="inline-flex flex-col items-center hover:opacity-80 transition leading-none">
+            <div class="inline-flex flex-col items-center leading-none">
               <div class="inline-flex items-center gap-0.5">
                 <span class="text-[#F97316] font-black italic text-sm sm:text-base tracking-tighter">T</span>
                 <span class="inline-flex flex-col items-center justify-center bg-slate-900 text-white rounded-[2px] px-[2px] py-[1px] -skew-x-12">
@@ -397,7 +397,7 @@
               </div>
               <span class="text-[5.5px] font-extrabold text-slate-900 tracking-wide">TRANSPORTADORA</span>
               <span class="text-[6px] font-black italic text-[#F97316] -mt-[1px]">San Ignacio</span>
-            </a>
+            </div>
           </div>
         `,
         iconHtml: ''
@@ -405,45 +405,61 @@
       pickup: {
         id: 'pickup',
         title: 'RETIROS DEL DEPÓSITO*',
+        headerHtml: 'RETIROS DEL<br>DEPÓSITO*',
         subLabel: '',
         timeLabel: 'AM - PM',
-        headerBg: 'bg-amber-400 text-blue-950',
-        subBg: 'bg-gradient-to-b from-amber-100 to-yellow-50 text-blue-950',
-        border: 'border-amber-400',
+        headerBg: 'bg-gradient-to-b from-[#FDB913] to-[#F5A623] text-[#0A2259]',
+        subBg: 'bg-gradient-to-b from-[#FEF0C3] to-[#FDE293] text-[#0A2259]',
+        border: 'border-[#F5A623]',
         badgeClass: 'bg-amber-50 border-amber-300 text-amber-800',
         paymentLabel: 'PAGO AL RECIBIR',
-        paymentSlantBg: 'bg-[#D99B00] text-slate-950',
+        paymentSlantBg: 'bg-gradient-to-r from-[#E59D10] via-[#F5B727] to-[#D9910B] text-[#0A2259]',
         paymentSummaryBadge: 'bg-amber-500/20 text-amber-300 border border-amber-500/40',
-        zeroLabel: 'Sin Costo. (Gs. 0)',
+        zeroLabel: 'Gratis (Gs. 0)',
         carriers: 'GADGET DEPÓSITOS',
         logosHtml: `
           <div class="inline-flex flex-col items-center justify-center py-0.5 leading-none">
-            <svg viewBox="0 0 96 52" class="h-10 sm:h-11 w-auto" aria-label="Gadget Depósitos">
+            <svg viewBox="0 0 128 62" class="h-11 sm:h-12 w-auto" aria-label="Gadget Depósitos">
+              <defs>
+                <linearGradient id="depRoof" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#2B8AF7"/>
+                  <stop offset="100%" stop-color="#0B4EA2"/>
+                </linearGradient>
+                <linearGradient id="depSide" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#1976D2"/>
+                  <stop offset="100%" stop-color="#083B82"/>
+                </linearGradient>
+                <linearGradient id="depFront" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#0D4BA8"/>
+                  <stop offset="100%" stop-color="#052159"/>
+                </linearGradient>
+              </defs>
               <!-- Líneas de velocidad -->
-              <rect x="3" y="18" width="16" height="3" rx="1.5" fill="#0B2259"/>
-              <rect x="9" y="25" width="12" height="3" rx="1.5" fill="#0B2259"/>
-              <rect x="5" y="32" width="14" height="3" rx="1.5" fill="#0B2259"/>
+              <rect x="8" y="21" width="18" height="3.2" rx="1.6" fill="#0A2259"/>
+              <rect x="14" y="29" width="14" height="3.2" rx="1.6" fill="#0A2259"/>
+              <rect x="10" y="37" width="16" height="3.2" rx="1.6" fill="#0A2259"/>
+              <!-- Techo a dos aguas -->
+              <polygon points="64,3 106,18 100,21 64,9 34,20 29,17" fill="url(#depRoof)"/>
+              <polygon points="64,9 100,21 34,21" fill="#073173"/>
               <!-- Pared lateral izquierda -->
-              <polygon points="24,18 42,10 42,46 24,40" fill="#1464C6"/>
-              <!-- Techo -->
-              <polygon points="24,18 42,10 62,4 82,16 42,18" fill="#1D70D5"/>
-              <polygon points="42,18 62,4 82,16 42,18" fill="#0F52BA"/>
-              <!-- Frente del depósito -->
-              <polygon points="42,18 82,16 82,46 42,46" fill="#0A3A8A"/>
-              <!-- Portón abierto oscuro -->
-              <rect x="49" y="24" width="26" height="22" rx="1" fill="#071B4B"/>
-              <!-- Cajas apiladas adentro -->
-              <rect x="52" y="36" width="9" height="9" fill="#1D70D5"/>
-              <rect x="63" y="36" width="9" height="9" fill="#0F52BA"/>
-              <rect x="57" y="27" width="9" height="8" fill="#2B84EA"/>
-              <!-- Cinta/detalle en cajas -->
-              <rect x="56" y="36" width="1.5" height="4" fill="#0A3A8A"/>
-              <rect x="67" y="36" width="1.5" height="4" fill="#071B4B"/>
-              <rect x="61" y="27" width="1.5" height="3.5" fill="#0F52BA"/>
+              <polygon points="34,21 51,23 51,56 34,47" fill="url(#depSide)"/>
+              <!-- Fachada frontal -->
+              <polygon points="51,23 100,21 100,56 51,56" fill="url(#depFront)"/>
+              <!-- Marco blanco del portón -->
+              <rect x="57" y="27" width="36" height="29" rx="1.5" fill="#FFFFFF"/>
+              <!-- Interior oscuro del depósito -->
+              <rect x="60" y="30" width="30" height="26" fill="#061D4C"/>
+              <!-- Cajas apiladas -->
+              <rect x="64" y="42" width="10.5" height="10.5" rx="1" fill="#1D70D5"/>
+              <rect x="75.5" y="42" width="10.5" height="10.5" rx="1" fill="#2589F5"/>
+              <rect x="69.8" y="33" width="10.5" height="8.5" rx="1" fill="#3B9AD9"/>
+              <line x1="69.2" y1="42" x2="69.2" y2="52.5" stroke="#0D4EA6" stroke-width="0.9"/>
+              <line x1="80.7" y1="42" x2="80.7" y2="52.5" stroke="#0D4EA6" stroke-width="0.9"/>
+              <line x1="75" y1="33" x2="75" y2="41.5" stroke="#0D4EA6" stroke-width="0.9"/>
             </svg>
             <div class="text-center -mt-0.5">
-              <span class="block text-[12px] sm:text-[13px] font-black text-[#0A2259] tracking-tight leading-none">GADGET</span>
-              <span class="block text-[10px] sm:text-[11px] font-bold text-[#0A2259] tracking-wide leading-tight">DEPÓSITOS</span>
+              <span class="block text-[13px] sm:text-[14px] font-black text-[#0A2259] tracking-tight leading-none">GADGET</span>
+              <span class="block text-[10.5px] sm:text-[11.5px] font-bold text-[#0A2259] tracking-wider leading-tight">DEPÓSITOS</span>
             </div>
           </div>
         `,
@@ -656,29 +672,33 @@
             <button
               type="button"
               onclick="selectShipping('${key}')"
-              class="radio-card ${isSelected ? 'selected' : ''} w-full text-left rounded-2xl border-2 ${meta.border} bg-white overflow-hidden grid grid-cols-12 min-h-[100px] shadow-sm focus:outline-none"
+              class="radio-card ${isSelected ? 'selected' : ''} w-full text-left rounded-2xl border-2 ${meta.border} bg-white overflow-hidden grid grid-cols-12 min-h-[108px] sm:min-h-[114px] shadow-sm focus:outline-none"
             >
-              <div class="col-span-4 flex flex-col">
-                <div class="${meta.headerBg} px-2 py-1.5 text-center font-extrabold text-[10px] sm:text-[11px] leading-tight">
-                  ${meta.iconHtml}${meta.title}
+              <div class="col-span-4 flex flex-col border-r border-slate-100">
+                <div class="${meta.headerBg} px-2 py-2 text-center font-extrabold text-[10px] sm:text-[11px] leading-tight tracking-wide">
+                  ${meta.iconHtml}${meta.headerHtml || meta.title}
                 </div>
-                <div class="${meta.subBg} flex-1 flex flex-col items-center justify-center text-center px-1 py-2">
-                  ${meta.subLabel ? `<span class="text-[9px] font-bold">${meta.subLabel}</span>` : ''}
-                  <span class="text-xs font-black">${meta.timeLabel}</span>
+                <div class="${meta.subBg} flex-1 flex flex-col items-center justify-center text-center px-1.5 py-2">
+                  ${meta.subLabel ? `<span class="text-[9px] font-bold tracking-wide opacity-90">${meta.subLabel}</span>` : ''}
+                  <span class="text-xs sm:text-[13px] font-black leading-tight mt-0.5">${meta.timeLabel}</span>
                 </div>
               </div>
-              <div class="col-span-8 flex flex-col justify-between">
-                <div class="flex items-center justify-between px-2.5 pt-2">
-                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border font-extrabold text-xs sm:text-sm ${meta.badgeClass}">
+              <div class="col-span-8 flex flex-col justify-between bg-gradient-to-br from-white via-white to-slate-50/60">
+                <div class="flex items-center justify-between px-3 pt-2.5">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border shadow-sm font-extrabold text-xs sm:text-sm ${meta.badgeClass}">
+                    <i class="fa-solid fa-tag text-[10px] opacity-80"></i>
                     ${displayPrice}
                   </span>
-                  <span class="w-4 h-4 rounded-full border-2 ${isSelected ? 'border-blue-900 bg-blue-900' : 'border-slate-300'} flex items-center justify-center shrink-0">
-                    ${isSelected ? '<i class="fa-solid fa-check text-white text-[8px]"></i>' : ''}
+                  <span class="w-5 h-5 rounded-full border-2 transition-colors ${isSelected ? 'border-blue-900 bg-blue-900 shadow-sm' : 'border-slate-300 bg-white'} flex items-center justify-center shrink-0">
+                    ${isSelected ? '<i class="fa-solid fa-check text-white text-[9px]"></i>' : ''}
                   </span>
                 </div>
-                <div class="px-2.5 py-1 text-center">${meta.logosHtml}</div>
+                <div class="px-2.5 py-1.5 flex items-center justify-center">${meta.logosHtml}</div>
                 <div class="flex justify-end">
-                  <div class="ship-slant ${meta.paymentSlantBg} pl-5 pr-2.5 py-1 text-[9.5px] font-black">${meta.paymentLabel}</div>
+                  <div class="ship-slant ${meta.paymentSlantBg} pl-6 pr-3 py-1 text-[9.5px] sm:text-[10px] font-black tracking-wide inline-flex items-center gap-1.5 shadow-inner">
+                    ${meta.paymentLabel === 'PAGO AL RECIBIR' ? '<i class="fa-solid fa-money-bill-wave text-[10px]"></i>' : '<i class="fa-solid fa-credit-card text-[10px]"></i>'}
+                    <span>${meta.paymentLabel}</span>
+                  </div>
                 </div>
               </div>
             </button>
