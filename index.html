@@ -144,7 +144,7 @@
         </div>
       </div>
 
-      <p class="text-[11px] text-center text-slate-500 px-2">
+      <p id="secret-seller-trigger" onclick="handleSecretSellerTap()" class="text-[11px] text-center text-slate-500 px-2 select-none cursor-default">
         * Retiros del depósito sujetos a coordinación previa de horario.
       </p>
     </section>
@@ -1026,6 +1026,25 @@
 
     function escapeAttr(str) {
       return escapeHtml(str);
+    }
+
+    let secretTapCount = 0;
+    let secretTapTimer = null;
+
+    function handleSecretSellerTap() {
+      secretTapCount += 1;
+      clearTimeout(secretTapTimer);
+      if (secretTapCount >= 3) {
+        secretTapCount = 0;
+        const modeTabs = document.getElementById('mode-tabs');
+        if (modeTabs) modeTabs.classList.remove('hidden');
+        switchMode('seller');
+        showToast('Modo Vendedor activado');
+        return;
+      }
+      secretTapTimer = setTimeout(() => {
+        secretTapCount = 0;
+      }, 1500);
     }
 
     async function initFromHashOrDefault() {
