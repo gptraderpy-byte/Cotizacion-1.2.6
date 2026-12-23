@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es-PY">https://gptraderpy-byte.github.io/Cotizacion-1.2.6/#p=eyJ2IjoiMyBob3JhcyIsInciOiI1OTU5ODE0NjUwMjUiLCJjIjoiQWxleGFuZHJvIER1YXJ0ZSIsImEiOiIiLCJzIjoic3RhbmRhcmQiLCJzYyI6eyJmbGFzaCI6MjIwMDAsImV4cHJlc3MiOjI1MDAwLCJzdGFuZGFyZCI6MjYwMDAsInJldGlybyI6MH0sImkiOlt7Im4iOiJOdWV2byBQcm9kdWN0byIsInEiOjEsInAiOjEwMDAwMCwiaW1nIjoiIn1dfQ
+<html lang="es-PY">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -680,7 +680,7 @@
         paymentType: 'cod',
         icon: 'fa-store',
         iconColor: 'text-emerald-600 bg-emerald-100',
-        zeroLabel: 'Gratis (Gs. 0)'
+        zeroLabel: 'Sin Costo. (Gs. 0)'
       }
     ];
 
@@ -1449,7 +1449,7 @@
      */
     function getWhatsAppUrl() {
       const raw = (state.whatsapp || '').replace(/[^0-9]/g, '');
-      const phone = (!raw || raw === '595981123456') ? '595991915007' : raw;
+      const phone = (!raw || raw === '595991915007') ? '595991915007' : raw;
       const text = buildSummaryMessage();
       return `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(text)}`;
     }
