@@ -552,31 +552,36 @@
       const shipCost = getShippingCost(shipKey);
       const total = subtotal + shipCost;
 
+      const shipEmoji = shipKey === 'flash' ? '⚡' : shipKey === 'express' ? '🚀' : shipKey === 'standard' ? '🚚' : '🏪';
+      const payEmoji = meta.paymentLabel === 'PAGO AL RECIBIR' ? '💵' : '💳';
+
       const lines = [
-        'Hola *Gadget Store*! Quiero confirmar este presupuesto:',
+        '¡Hola *Gadget Store*! 👋✨ Quiero confirmar este pedido: 🛍️',
         ''
       ];
       if (state.clientName && state.clientName.trim()) {
-        lines.push(`*Cliente:* ${state.clientName.trim()}`);
+        lines.push(`👤 *Cliente:* ${state.clientName.trim()}`);
       }
-      lines.push(`*Fecha:* ${state.date || getTodayFormatted()}`);
-      lines.push(`*Validez:* ${state.validity || '48 horas'}`);
+      lines.push(`📅 *Fecha:* ${state.date || getTodayFormatted()}`);
+      lines.push(`⏳ *Validez:* ${state.validity || '48 horas'}`);
       lines.push('');
-      lines.push('*Productos:*');
+      lines.push('📦 *Productos:*');
       (state.items || []).forEach((item) => {
         const qty = Math.max(0, Number(item.qty) || 0);
         const price = Math.max(0, Number(item.price) || 0);
-        lines.push(`• ${qty}x ${item.name || 'Producto'} — ${formatGs(qty * price)}`);
+        lines.push(`🔹 ${qty}x ${item.name || 'Producto'} — ${formatGs(qty * price)}`);
       });
       lines.push('');
-      lines.push(`*Subtotal:* ${formatGs(subtotal)}`);
-      lines.push(`*Envío:* ${meta.title} (${getShippingDisplay(shipKey)})`);
-      lines.push(`*Modalidad de pago:* ${meta.paymentLabel}`);
+      lines.push(`🧾 *Subtotal:* ${formatGs(subtotal)}`);
+      lines.push(`${shipEmoji} *Envío:* ${meta.title} (${getShippingDisplay(shipKey)})`);
+      lines.push(`${payEmoji} *Modalidad de pago:* ${meta.paymentLabel}`);
       if (shipKey === 'flash' && shipCost === 0) {
-        lines.push(`*Total estimado:* ${formatGs(subtotal)} + envío según zona`);
+        lines.push(`💰 *Total estimado:* ${formatGs(subtotal)} + envío según zona`);
       } else {
-        lines.push(`*Total a pagar:* ${formatGs(total)}`);
+        lines.push(`💰 *Total a pagar:* ${formatGs(total)}`);
       }
+      lines.push('');
+      lines.push('¡Muchas gracias! 🙌🔥');
       return lines.join('\n');
     }
 
