@@ -9,868 +9,483 @@
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <!-- Font Awesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              dark: '#0f172a',
-              navy: '#1e293b',
-              accent: '#4f46e5',
-              sky: '#0ea5e9',
-              wa: '#25D366',
-              waDark: '#1da851'
-            }
-          }
-        }
-      }
-    }
-  </script>
 
   <style>
     body {
       font-family: 'Inter', sans-serif;
       background-color: #f1f5f9;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .radio-card {
-      transition: all 0.2s ease;
-    }
-    .radio-card.selected {
-      box-shadow: 0 0 0 3px #1e3a8a, 0 10px 22px -6px rgba(30, 58, 138, 0.35);
-      transform: translateY(-1px);
     }
     .ship-slant {
       clip-path: polygon(14% 0, 100% 0, 100% 100%, 0% 100%);
     }
-    .fade-in {
-      animation: fadeIn 0.22s ease-out;
+    .radio-card {
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
     }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
+    .radio-card.selected {
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.15);
+      transform: translateY(-1px);
     }
-    /* Toast notification */
     #toast {
-      transition: opacity 0.25s ease, transform 0.25s ease;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 16px);
+      transition: all 0.25s ease;
     }
     #toast.show {
       opacity: 1;
-      transform: translate(-50%, 0);
       pointer-events: auto;
+      transform: translate(-50%, 0);
     }
   </style>
 </head>
-<body class="text-slate-800 min-h-screen flex flex-col">
+<body class="min-h-screen text-slate-900 pb-10">
 
-  <!-- Barra superior de control / Switch de Modos -->
-  <header class="sticky top-0 z-40 bg-slate-900 text-white shadow-md">
-    <div class="max-w-2xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2 min-w-0">
-        <div id="header-logo-container" class="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center shrink-0 overflow-hidden shadow">
-          <i class="fa-solid fa-bolt text-sky-400 text-sm"></i>
+  <!-- BARRA DE PESTAÑAS (Cliente / Vendedor) -->
+  <nav id="mode-tabs" class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-3 py-2.5">
+    <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 text-white">
+        <span class="w-8 h-8 rounded-xl bg-indigo-600 flex items-center justify-center font-black text-sm shadow">G</span>
+        <div class="leading-tight">
+          <p class="text-xs sm:text-sm font-extrabold">Gadget Store</p>
+          <p class="text-[10px] text-slate-400">Presupuesto Dinámico</p>
         </div>
-        <span class="font-bold text-sm sm:text-base tracking-tight truncate">Gadget Store</span>
       </div>
-
-      <!-- Switch de Pestañas -->
-      <div id="mode-tabs" class="flex bg-slate-800 p-1 rounded-xl shrink-0" role="tablist">
-        <button
-          id="tab-client"
-          type="button"
-          onclick="switchMode('client')"
-          class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-indigo-600 text-white shadow-sm"
-        >
+      <div class="flex items-center gap-1 bg-slate-800 p-1 rounded-xl">
+        <button id="tab-client" type="button" onclick="switchMode('client')"
+          class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-indigo-600 text-white shadow-sm">
           <i class="fa-solid fa-eye text-[11px]"></i>
           <span>Cliente</span>
         </button>
-        <button
-          id="tab-seller"
-          type="button"
-          onclick="switchMode('seller')"
-          class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 text-slate-300 hover:text-white"
-        >
+        <button id="tab-seller" type="button" onclick="switchMode('seller')"
+          class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 text-slate-300 hover:text-white">
           <i class="fa-solid fa-pen-to-square text-[11px]"></i>
           <span>Vendedor</span>
         </button>
       </div>
     </div>
-  </header>
+  </nav>
 
-  <!-- Contenedor Principal -->
-  <main class="flex-1 w-full max-w-2xl mx-auto px-3 sm:px-4 py-4 sm:py-6">
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="max-w-2xl mx-auto px-3 sm:px-4 pt-4 sm:pt-6">
 
-    <!-- ========================================== -->
-    <!-- 1. MODO CLIENTE (VISTA PREVIA / COMPARTIR) -->
-    <!-- ========================================== -->
-    <section id="view-client" class="fade-in space-y-4">
+    <!-- ==================== VISTA CLIENTE ==================== -->
+    <section id="view-client" class="space-y-4">
 
-      <!-- Encabezado del Presupuesto -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 text-white p-4 sm:p-5">
-          <div class="flex items-start justify-between gap-3">
-            <div class="flex items-center gap-3">
-              <div id="client-logo-container" class="w-11 h-11 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center shadow-lg shrink-0 overflow-hidden">
-                <i class="fa-solid fa-microchip text-sky-300 text-xl"></i>
-              </div>
-              <div>
-                <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-tight">Gadget Store</h1>
-                <p class="text-xs text-sky-300 font-medium">Del Carmen 2908 Fernando de la Mora ( Zona Norte)</p>
-                <p class="text-xs text-sky-300 font-medium">Telefono: 0991 915 007</p>
-              </div>
-            </div>
-
-            <div class="text-right shrink-0 space-y-1 text-xs">
-              <div>
-                <span class="text-slate-400 block leading-tight">Fecha</span>
-                <span class="font-semibold text-white" id="client-date">--/--/----</span>
-              </div>
-              <div>
-                <span class="text-slate-400 block leading-tight">Validez</span>
-                <span class="font-semibold text-sky-300" id="client-validity">48 horas</span>
-              </div>
-            </div>
-          </div>
-
-          <div id="client-header-name-wrap" class="mt-3 pt-2.5 border-t border-white/10 text-xs hidden">
-            <span class="text-slate-400 block">Preparado para</span>
-            <span class="font-semibold text-white truncate block" id="client-header-name"></span>
-          </div>
-        </div>
-
-        <!-- Lista de Productos -->
-        <div class="p-4 sm:p-5">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-2">
+      <!-- Detalle de Productos -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2">
             <i class="fa-solid fa-box-open text-indigo-600"></i>
             Detalle de Productos
           </h2>
+          <span class="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">Precios en Gs.</span>
+        </div>
 
-          <div id="client-items-list" class="divide-y divide-slate-100">
-            <!-- Generado dinámicamente por JS -->
-          </div>
+        <div id="client-items-list" class="divide-y divide-slate-100"></div>
 
-          <div class="mt-3 pt-3 border-t border-slate-200 flex items-center justify-between text-sm">
-            <span class="text-slate-600 font-medium">Subtotal productos</span>
-            <span class="font-bold text-slate-900" id="client-subtotal">Gs. 0</span>
-          </div>
+        <div class="mt-3 pt-3 border-t border-slate-200 flex items-center justify-between">
+          <span class="text-xs sm:text-sm font-semibold text-slate-600">Subtotal productos</span>
+          <span id="client-subtotal" class="text-base sm:text-lg font-black text-slate-900">Gs. 0</span>
         </div>
       </div>
 
-      <!-- Selector Interactivo de Tipo de Envío -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
-        <div class="text-center mb-4">
-          <h2 class="text-base sm:text-xl font-extrabold uppercase tracking-tight text-blue-950 leading-tight">
-            Elige la opción de envío que más te convenga
+      <!-- Opciones de Envío -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+        <div>
+          <h2 class="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-truck-fast text-indigo-600"></i>
+            Elegí tu modalidad de envío
           </h2>
-          <span class="inline-block mt-1 text-[11px] font-semibold text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full">
-            Tocá una tarjeta para seleccionar
-          </span>
+          <p class="text-xs text-slate-500 mt-0.5">Tocá una opción para calcular tu total automáticamente.</p>
         </div>
 
-        <div id="shipping-options-container" class="flex flex-col gap-3">
-          <!-- Tarjetas estilo banner generadas dinámicamente -->
-        </div>
-
-        <!-- Pie de confianza + escudo 100% seguro -->
-        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
-          <ul class="space-y-1 text-[11px] sm:text-xs font-medium text-slate-700">
-            <li class="flex items-center gap-1.5">
-              <i class="fa-solid fa-check text-blue-800"></i>
-              <span>Seguimiento en tiempo real de todos los envíos</span>
-            </li>
-            <li class="flex items-center gap-1.5">
-              <i class="fa-solid fa-check text-blue-800"></i>
-              <span>Entregas 100% seguras.</span>
-            </li>
-            <li class="flex items-center gap-1.5">
-              <i class="fa-solid fa-check text-blue-800"></i>
-              <span>*Retiros del depósito se coordinan con previa cita.</span>
-            </li>
-          </ul>
-          <div class="shrink-0">
-            <svg width="58" height="64" viewBox="0 0 64 70" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="100% Seguro">
-              <path d="M32 3L59 13V33C59 49.5 47.2 61.8 32 67C16.8 61.8 5 49.5 5 33V13L32 3Z" fill="url(#shieldGold)" stroke="#D97706" stroke-width="2"/>
-              <path d="M32 9L53 16.8V32.5C53 45.8 43.8 55.8 32 60.4C20.2 55.8 11 45.8 11 32.5V16.8L32 9Z" fill="#0F3B82"/>
-              <text x="32" y="29" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="13" font-weight="900">100%</text>
-              <rect x="6" y="33" width="52" height="15" rx="3" fill="#0B2E68" stroke="#FBBF24" stroke-width="1.2"/>
-              <text x="32" y="44" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="9.5" font-weight="900" letter-spacing="0.04em">SEGURO</text>
-              <defs>
-                <linearGradient id="shieldGold" x1="32" y1="3" x2="32" y2="67" gradientUnits="userSpaceOnUse">
-                  <stop stop-color="#FDE68A"/>
-                  <stop offset="0.5" stop-color="#F59E0B"/>
-                  <stop offset="1" stop-color="#B45309"/>
-                </linearGradient>
-              </defs>
-            </svg>
-          </div>
-        </div>
+        <div id="shipping-options-container" class="space-y-3"></div>
       </div>
 
-      <!-- Resumen de Pago Final -->
-      <div class="bg-slate-900 text-white rounded-2xl shadow-lg p-4 sm:p-5 space-y-3">
-        <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-700/80">
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Modalidad de Pago</span>
-          <span id="summary-payment-badge" class="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-extrabold px-2.5 py-1 rounded-full tracking-wide">
-            <!-- Dinámico -->
+      <!-- Resumen Final y Confirmación -->
+      <div class="bg-slate-900 text-white rounded-3xl p-5 sm:p-6 shadow-xl space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm sm:text-base font-extrabold">Resumen del Pedido</h2>
+          <span id="summary-payment-badge" class="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-extrabold px-2.5 py-1 rounded-full tracking-wide bg-amber-500/20 text-amber-300 border border-amber-500/40">
+            PAGO AL RECIBIR
           </span>
         </div>
 
-        <div class="space-y-1.5 text-sm">
-          <div class="flex justify-between text-slate-300">
-            <span>Subtotal productos</span>
-            <span id="summary-subtotal" class="font-medium text-white">Gs. 0</span>
+        <div class="space-y-2 text-sm border-y border-white/10 py-3">
+          <div class="flex items-center justify-between text-slate-300">
+            <span>Subtotal</span>
+            <span id="summary-subtotal" class="font-semibold text-white">Gs. 0</span>
           </div>
-          <div class="flex justify-between text-slate-300">
-            <span id="summary-shipping-label">Envío seleccionado</span>
-            <span id="summary-shipping-cost" class="font-medium text-white">Gs. 0</span>
+          <div class="flex items-center justify-between text-slate-300">
+            <span id="summary-shipping-label">Envío: EXPRESS</span>
+            <span id="summary-shipping-cost" class="font-semibold text-white">Gs. 25.000</span>
           </div>
+          <p id="summary-shipping-note" class="hidden text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-2">
+            * El costo de envío Flash se coordina según tu ubicación exacta.
+          </p>
         </div>
 
-        <div class="pt-3 border-t border-slate-700/80 flex items-end justify-between gap-2">
-          <div>
-            <span class="block text-xs text-slate-400 font-medium">Total a pagar</span>
-            <span id="summary-shipping-note" class="text-[11px] text-amber-300 hidden">+ envío según zona al coordinar</span>
-          </div>
-          <span id="summary-total" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-            Gs. 0
-          </span>
+        <div class="flex items-center justify-between">
+          <span class="text-sm sm:text-base font-bold text-slate-200">Total a pagar</span>
+          <span id="summary-total" class="text-xl sm:text-2xl font-black text-emerald-400">Gs. 0</span>
         </div>
 
-        <!-- Botones de Acción -->
-        <div class="pt-2 space-y-2.5">
-          <a
-            id="btn-confirm-wa"
+        <div class="space-y-2.5 pt-1">
+          <a id="btn-confirm-wa"
             href="https://api.whatsapp.com/send?phone=595991915007"
-            target="_blank"
-            rel="noopener noreferrer"
-            onclick="return updateWhatsAppHref(this);"
-            class="w-full py-3.5 px-4 rounded-xl bg-brand-wa hover:bg-brand-waDark active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-lg shadow-emerald-900/30 flex items-center justify-center gap-2 transition"
-          >
+            onclick="return confirmViaWhatsApp(event);"
+            class="w-full py-3.5 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 active:scale-[0.99] text-white font-extrabold text-sm sm:text-base shadow-lg shadow-emerald-500/30 flex items-center justify-center gap-2 transition">
             <i class="fa-brands fa-whatsapp text-xl"></i>
             <span>Confirmar pedido por WhatsApp</span>
           </a>
 
-          <button
-            type="button"
-            onclick="copySummaryToClipboard()"
-            class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-[0.99] border border-slate-700 text-slate-200 font-semibold text-sm flex items-center justify-center gap-2 transition"
-          >
-            <i class="fa-regular fa-copy"></i>
-            <span>Copiar resumen</span>
-          </button>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="copySummaryToClipboard()"
+              class="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-slate-200 flex items-center justify-center gap-1.5 transition">
+              <i class="fa-regular fa-copy"></i>
+              <span>Copiar resumen</span>
+            </button>
+            <button type="button" onclick="copyShareableTextLink()"
+              class="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-slate-200 flex items-center justify-center gap-1.5 transition">
+              <i class="fa-solid fa-link"></i>
+              <span>Copiar link WA</span>
+            </button>
+          </div>
         </div>
       </div>
 
-      <footer class="pt-2 pb-4 text-center">
-        <p class="text-xs text-slate-400">
-          Precios expresados en Guaraníes (Gs.). Presupuesto sujeto a disponibilidad de stock.
-        </p>
-      </footer>
+      <p class="text-[11px] text-center text-slate-500 px-2">
+        * Retiros del depósito sujetos a coordinación previa de horario.
+      </p>
     </section>
 
-    <!-- ========================================== -->
-    <!-- 2. MODO VENDEDOR (EDITAR PRESUPUESTO)      -->
-    <!-- ========================================== -->
-    <section id="view-seller" class="hidden fade-in space-y-4">
+    <!-- ==================== VISTA VENDEDOR ==================== -->
+    <section id="view-seller" class="hidden space-y-4">
 
-      <!-- Banner informativo -->
-      <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-3.5 flex items-start gap-3">
-        <i class="fa-solid fa-sliders text-indigo-600 mt-0.5"></i>
-        <div class="text-xs sm:text-sm text-indigo-900">
-          <p class="font-bold">Panel de Vendedor</p>
-          <p class="text-indigo-700">Todos los cambios se guardan automáticamente en este dispositivo para que no tengas que recargar tu WhatsApp ni las tarifas de envío.</p>
+      <!-- Datos del Presupuesto -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-file-invoice-dollar text-indigo-600"></i>
+            Datos del Presupuesto
+          </h2>
+          <button type="button" onclick="resetDefaults()" class="text-xs font-semibold text-rose-600 hover:underline">
+            Restablecer
+          </button>
         </div>
-      </div>
-
-      <!-- Datos generales del presupuesto -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3">
-        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-          <i class="fa-solid fa-file-invoice text-indigo-600"></i>
-          Datos del Presupuesto
-        </h2>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label for="seller-validity" class="block text-xs font-semibold text-slate-700 mb-1">Validez</label>
-            <input
-              id="seller-validity"
-              type="text"
-              oninput="updateMeta('validity', this.value)"
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Validez</label>
+            <input id="seller-validity" type="text" oninput="updateMeta('validity', this.value)"
               placeholder="Ej: 48 horas"
-              class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            />
+              class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
           <div>
-            <label for="seller-client-name" class="block text-xs font-semibold text-slate-700 mb-1">Nombre del Cliente (opcional)</label>
-            <input
-              id="seller-client-name"
-              type="text"
-              oninput="updateMeta('clientName', this.value)"
-              placeholder="Ej: María González"
-              class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            />
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre del Cliente (opcional)</label>
+            <input id="seller-client-name" type="text" oninput="updateMeta('clientName', this.value)"
+              placeholder="Ej: Juan Pérez"
+              class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
           <div class="sm:col-span-2">
-            <label for="seller-whatsapp" class="block text-xs font-semibold text-slate-700 mb-1">WhatsApp Destino (595...)</label>
-            <div class="relative">
-              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-emerald-600">
-                <i class="fa-brands fa-whatsapp"></i>
-              </span>
-              <input
-                id="seller-whatsapp"
-                type="tel"
-                oninput="updateMeta('whatsapp', this.value)"
-                placeholder="595991915007"
-                class="w-full pl-9 pr-3 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
-            </div>
-            <p class="text-[11px] text-slate-400 mt-1">Solo números, con código de país (ej: 595991915007).</p>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">WhatsApp remitente (sin +, con código de país)</label>
+            <input id="seller-whatsapp" type="text" oninput="updateMeta('whatsapp', this.value)"
+              placeholder="595991915007"
+              class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
         </div>
       </div>
 
-      <!-- Gestión de Productos -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-            <i class="fa-solid fa-boxes-stacked text-indigo-600"></i>
+      <!-- Productos -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm sm:text-base font-extrabold text-slate-900">
             Productos (<span id="seller-items-count">0</span>)
           </h2>
-          <button
-            type="button"
-            onclick="addProduct()"
-            class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition"
-          >
-            <i class="fa-solid fa-plus"></i>
-            <span>Agregar producto</span>
+          <button type="button" onclick="addProduct()"
+            class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-plus"></i> Agregar
           </button>
         </div>
 
-        <div id="seller-items-list" class="space-y-3">
-          <!-- Filas editables generadas por JS -->
-        </div>
+        <div id="seller-items-list" class="space-y-2.5"></div>
 
-        <div class="pt-3 border-t border-slate-200 flex items-center justify-between text-sm">
-          <span class="font-medium text-slate-600">Subtotal actual</span>
-          <span id="seller-subtotal" class="font-extrabold text-slate-900 text-base">Gs. 0</span>
+        <div class="pt-2 border-t border-slate-200 flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-600">Subtotal actual</span>
+          <span id="seller-subtotal" class="text-base font-black text-slate-900">Gs. 0</span>
         </div>
       </div>
 
       <!-- Tarifas de Envío -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3">
-        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-          <i class="fa-solid fa-tags text-indigo-600"></i>
-          Costos de Envío (en Gs.)
-        </h2>
-        <p class="text-xs text-slate-500">Para <strong>Flash</strong>, si dejás en <code>0</code> se mostrará como <em>"A coordinar / Según zona"</em>.</p>
-
-        <div id="seller-shipping-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <!-- Inputs de costos generados por JS -->
-        </div>
+      <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+        <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Costos de Envío (Gs.)</h2>
+        <div id="seller-shipping-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
       </div>
 
-      <!-- Nueva Sección: Compartir con el cliente (Link único sin servidor) -->
-      <div class="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-2xl shadow-sm border border-emerald-200 p-4 sm:p-5 space-y-3">
-        <div class="flex items-start justify-between gap-2">
-          <div>
-            <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-800 flex items-center gap-2">
-              <i class="fa-solid fa-link text-emerald-600"></i>
-              Compartir con el cliente
-            </h2>
-            <p class="text-xs text-emerald-700 mt-1">
-              Generá un enlace único con este presupuesto cargado. Tu cliente podrá elegir su envío y confirmarte por WhatsApp.
-            </p>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onclick="generateClientLink()"
-          class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition"
-        >
-          <i class="fa-solid fa-wand-magic-sparkles"></i>
-          <span>Generar link para cliente</span>
-        </button>
-
-        <div id="share-link-box" class="hidden space-y-2.5 pt-1">
-          <div class="flex items-center gap-2">
-            <input
-              id="generated-client-link"
-              type="text"
-              readonly
-              class="flex-1 min-w-0 px-3 py-2 text-xs font-mono rounded-xl border border-emerald-300 bg-white text-slate-700 focus:outline-none"
-            />
-            <button
-              id="btn-copy-link"
-              type="button"
-              onclick="copyGeneratedLink()"
-              class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-xs font-bold flex items-center gap-1.5 shrink-0 transition"
-            >
-              <i class="fa-regular fa-copy"></i>
-              <span>Copiar link</span>
-            </button>
-          </div>
-
-          <div id="share-link-warning" class="hidden rounded-xl bg-amber-50 border border-amber-300 p-2.5 text-[11px] text-amber-900 flex items-start gap-2">
-            <i class="fa-solid fa-triangle-exclamation text-amber-600 mt-0.5"></i>
-            <span>
-              Estás abriendo la app desde un <strong>archivo local o vista previa</strong>. El link funcionará para tus clientes cuando subas este archivo <code>index.html</code> a internet (por ejemplo, gratis en <strong>Netlify Drop</strong> o <strong>GitHub Pages</strong>). Mientras tanto, podés probarlo acá mismo con el botón <strong>"Probar link ahora"</strong>.
-            </span>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <button
-              type="button"
-              onclick="testGeneratedLink()"
-              class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-emerald-50 border border-emerald-300 text-emerald-800 font-bold text-sm flex items-center justify-center gap-2 transition"
-            >
-              <i class="fa-solid fa-arrow-up-right-from-square"></i>
-              <span>Probar link ahora</span>
-            </button>
-            <button
-              type="button"
-              onclick="sendLinkViaWhatsApp()"
-              class="w-full py-2.5 px-4 rounded-xl bg-brand-wa hover:bg-brand-waDark active:scale-[0.99] text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition"
-            >
-              <i class="fa-brands fa-whatsapp text-lg"></i>
-              <span>Enviar por WhatsApp</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Acciones del Vendedor -->
-      <div class="space-y-2.5 pb-4">
-        <button
-          type="button"
-          onclick="saveAndViewAsClient()"
-          class="w-full py-3.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-lg shadow-indigo-900/20 flex items-center justify-center gap-2 transition"
-        >
-          <i class="fa-solid fa-eye"></i>
-          <span>Guardar y Ver como Cliente</span>
-        </button>
-
+      <!-- Acciones Vendedor -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <button
-            type="button"
-            onclick="copySummaryToClipboard()"
-            class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-semibold text-sm flex items-center justify-center gap-2 transition"
-          >
-            <i class="fa-regular fa-copy"></i>
-            <span>Copiar resumen</span>
+          <button type="button" onclick="saveAndViewAsClient()"
+            class="py-3 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-eye"></i> Ver como Cliente
           </button>
-          <button
-            type="button"
-            onclick="copyShareableTextLink()"
-            class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-semibold text-sm flex items-center justify-center gap-2 transition"
-          >
-            <i class="fa-solid fa-share-nodes"></i>
-            <span>Copiar enlace de WhatsApp</span>
+          <button type="button" onclick="generateClientLink()"
+            class="py-3 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-share-nodes"></i> Generar Link Cliente
           </button>
         </div>
 
-        <button
-          type="button"
-          onclick="resetDefaults()"
-          class="w-full py-2 text-xs font-medium text-slate-400 hover:text-rose-600 transition"
-        >
-          Restablecer datos de ejemplo
-        </button>
+        <div id="share-link-box" class="hidden pt-3 border-t border-slate-200 space-y-2.5">
+          <p class="text-xs font-bold text-slate-700">Link listo para compartir:</p>
+          <input id="generated-client-link" type="text" readonly
+            class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-slate-50 text-slate-700" />
+          <p id="share-link-warning" class="hidden text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+            Estás en modo local; subí este archivo a GitHub Pages para que el link funcione en el celular del cliente.
+          </p>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="copyGeneratedLink()"
+              class="py-2 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-800">
+              <i class="fa-regular fa-copy mr-1"></i>Copiar
+            </button>
+            <button type="button" onclick="testGeneratedLink()"
+              class="py-2 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-800">
+              <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>Probar
+            </button>
+            <button type="button" onclick="sendLinkViaWhatsApp()"
+              class="py-2 px-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-xs font-bold text-white">
+              <i class="fa-brands fa-whatsapp mr-1"></i>Enviar
+            </button>
+          </div>
+        </div>
       </div>
+
     </section>
 
   </main>
 
-  <!-- Toast / Notificación flotante (reemplazo de alert()) -->
-  <div
-    id="toast"
-    class="fixed bottom-5 left-1/2 -translate-x-1/2 translate-y-4 opacity-0 pointer-events-none z-50 bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-full shadow-xl flex items-center gap-2 border border-slate-700 whitespace-nowrap"
-  >
+  <!-- Toast de Notificaciones -->
+  <div id="toast" class="fixed bottom-5 left-1/2 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-full shadow-2xl border border-slate-700 flex items-center gap-2 text-xs sm:text-sm font-semibold whitespace-nowrap">
     <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400"></i>
     <span id="toast-message">Listo</span>
   </div>
 
-  <!-- Firebase SDK (Cloud Storage para links cortos ?id=...) -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+  <script>
+    const STORAGE_KEY = 'gadget_store_quote_state_v2';
+    let isSharedLinkMode = false;
 
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'gadget-store-presupuestos';
-    const hasFirebaseConfig = typeof __firebase_config !== 'undefined' && __firebase_config;
-
-    window.cloudStore = {
-      ready: false,
-      enabled: false,
-      user: null,
-      db: null,
-      appId,
-      async init() {
-        if (!hasFirebaseConfig) {
-          this.ready = true;
-          this.enabled = false;
-          return false;
-        }
-        try {
-          const firebaseConfig = JSON.parse(__firebase_config);
-          const app = initializeApp(firebaseConfig);
-          const auth = getAuth(app);
-          const db = getFirestore(app);
-
-          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-            await signInWithCustomToken(auth, __initial_auth_token);
-          } else {
-            await signInAnonymously(auth);
-          }
-
-          this.db = db;
-          this.user = auth.currentUser;
-          this.enabled = Boolean(this.user);
-          this.ready = true;
-          return this.enabled;
-        } catch (err) {
-          console.warn('No se pudo inicializar el guardado en la nube:', err);
-          this.ready = true;
-          this.enabled = false;
-          return false;
-        }
+    const SHIPPING_META = {
+      flash: {
+        id: 'flash',
+        title: 'FLASH',
+        subLabel: 'ENVÍO AL',
+        timeLabel: 'INSTANTE',
+        headerBg: 'bg-emerald-600 text-white',
+        subBg: 'bg-gradient-to-b from-emerald-100 to-emerald-50 text-blue-950',
+        border: 'border-emerald-600',
+        badgeClass: 'bg-emerald-50 border-emerald-300 text-emerald-800',
+        paymentLabel: 'PAGO ANTICIPADO',
+        paymentSlantBg: 'bg-[#16A34A] text-white',
+        paymentSummaryBadge: 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40',
+        zeroLabel: 'A coordinar / Según zona',
+        carriers: 'Uber • Bolt • PedidosYa',
+        logosHtml: `
+          <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 py-1">
+            <!-- Uber -->
+            <svg viewBox="0 0 60 24" class="h-4 sm:h-5 w-auto" aria-label="Uber">
+              <text x="0" y="19" fill="#000000" font-family="Inter, Arial, sans-serif" font-weight="600" font-size="21" letter-spacing="-0.6">Uber</text>
+            </svg>
+            <!-- Bolt -->
+            <svg viewBox="0 0 54 28" class="h-5 sm:h-6 w-auto" aria-label="Bolt">
+              <text x="0" y="19" fill="#22C56A" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="22" letter-spacing="-0.5">Bolt</text>
+              <circle cx="31" cy="24.5" r="2.6" fill="#22C56A"/>
+            </svg>
+            <!-- PedidosYa -->
+            <div class="inline-flex items-center gap-1" aria-label="PedidosYa">
+              <svg viewBox="0 0 28 24" class="h-4 sm:h-5 w-auto">
+                <path d="M2 2h15c5 0 8 2.8 8 6.8 0 4.5-3.4 7.7-8.8 7.7h-6l-2 5.5H3.2l2.6-7.2H2l1.2-3.5h13c2.3 0 3.7-1.1 3.7-2.8 0-1.5-1.1-2.5-3.2-2.5H3.4L2 2z" fill="#FA0050"/>
+              </svg>
+              <span class="text-[#FA0050] font-extrabold italic text-sm sm:text-base tracking-tight leading-none">PedidosYa</span>
+            </div>
+          </div>
+        `,
+        iconHtml: '<i class="fa-solid fa-bolt text-yellow-300 mr-1"></i>'
       },
-      async saveQuote(quoteId, payload) {
-        if (!this.ready) await this.init();
-        if (!this.enabled || !this.user || !this.db) return false;
-        const safeId = String(quoteId || '').trim().replace(/[^a-zA-Z0-9_-]/g, '-').slice(0, 48) || ('GS-' + Date.now());
-        const ref = doc(this.db, 'artifacts', this.appId, 'public', 'data', 'quotes', safeId);
-        await setDoc(ref, {
-          ...payload,
-          updatedAt: Date.now()
-        });
-        return safeId;
+      express: {
+        id: 'express',
+        title: 'EXPRESS',
+        subLabel: 'LO RECIBÍS EN',
+        timeLabel: '12 A 24 HORAS',
+        headerBg: 'bg-orange-500 text-white',
+        subBg: 'bg-gradient-to-b from-orange-200 to-orange-100 text-orange-900',
+        border: 'border-orange-500',
+        badgeClass: 'bg-orange-50 border-orange-300 text-orange-800',
+        paymentLabel: 'PAGO AL RECIBIR',
+        paymentSlantBg: 'bg-[#D99B00] text-slate-950',
+        paymentSummaryBadge: 'bg-amber-500/20 text-amber-300 border border-amber-500/40',
+        zeroLabel: 'Sin Costo. (Gs. 0)',
+        carriers: 'GADGET ENVÍOS',
+        logosHtml: `
+          <div class="inline-flex flex-col items-center justify-center py-0.5 leading-none">
+            <svg viewBox="0 0 90 52" class="h-10 sm:h-11 w-auto" aria-label="Gadget Envíos">
+              <!-- Líneas de velocidad -->
+              <rect x="4" y="15" width="16" height="3.2" rx="1.6" fill="#0B2259"/>
+              <rect x="10" y="23" width="12" height="3.2" rx="1.6" fill="#0B2259"/>
+              <rect x="6" y="31" width="14" height="3.2" rx="1.6" fill="#0B2259"/>
+              <!-- Caja isométrica azul -->
+              <polygon points="48,4 72,16 48,28 24,16" fill="#1D70D5"/>
+              <polygon points="24,16 48,28 48,50 24,38" fill="#0F52BA"/>
+              <polygon points="48,28 72,16 72,38 48,50" fill="#083072"/>
+              <!-- Cinta superior y lateral -->
+              <polygon points="35,10 42,7 64,19 57,22.5" fill="#0A3A8A"/>
+              <polygon points="57,22.5 64,19 64,30 57,33.5" fill="#1D70D5"/>
+            </svg>
+            <div class="text-center -mt-0.5">
+              <span class="block text-[12px] sm:text-[13px] font-black text-[#0A2259] tracking-tight leading-none">GADGET</span>
+              <span class="block text-[11px] sm:text-[12px] font-bold text-[#0A2259] tracking-wide leading-tight">ENVÍOS</span>
+            </div>
+          </div>
+        `,
+        iconHtml: ''
       },
-      async loadQuote(quoteId) {
-        if (!this.ready) await this.init();
-        if (!this.enabled || !this.user || !this.db) return null;
-        const safeId = String(quoteId || '').trim().replace(/[^a-zA-Z0-9_-]/g, '-');
-        if (!safeId) return null;
-        const ref = doc(this.db, 'artifacts', this.appId, 'public', 'data', 'quotes', safeId);
-        const snap = await getDoc(ref);
-        return snap.exists() ? snap.data() : null;
+      standard: {
+        id: 'standard',
+        title: 'STANDARD',
+        subLabel: 'LO RECIBÍS EN',
+        timeLabel: '24 A 72 HORAS',
+        headerBg: 'bg-red-600 text-white',
+        subBg: 'bg-gradient-to-b from-red-200 to-rose-100 text-red-900',
+        border: 'border-red-600',
+        badgeClass: 'bg-red-50 border-red-300 text-red-800',
+        paymentLabel: 'PAGO ANTICIPADO',
+        paymentSlantBg: 'bg-[#16A34A] text-white',
+        paymentSummaryBadge: 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40',
+        zeroLabel: 'Sin Costo. (Gs. 0)',
+        carriers: 'RYSA • aex • NSA • TSi',
+        logosHtml: `
+          <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 py-1">
+            <!-- RYSA ENCOMIENDAS -->
+            <a href="https://www.rysa.com.py/" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();" title="Ir a RYSA"
+              class="inline-flex flex-col items-center hover:opacity-80 transition leading-none">
+              <div class="flex items-center gap-0.5">
+                <span class="inline-flex gap-[1.5px] items-center mr-0.5">
+                  <span class="w-[1.5px] h-3 bg-[#E30613] block"></span>
+                  <span class="w-[1.5px] h-3 bg-[#E30613] block"></span>
+                  <span class="w-[1.5px] h-3 bg-[#E30613] block"></span>
+                  <span class="w-[1.5px] h-3 bg-[#E30613] block"></span>
+                </span>
+                <span class="text-[#E30613] font-black italic text-xs sm:text-sm tracking-tighter">RYSA</span>
+              </div>
+              <span class="text-[6.5px] font-extrabold text-[#1E3A8A] tracking-wider">ENCOMIENDAS</span>
+            </a>
+
+            <!-- aex -->
+            <a href="https://www.aex.com.py/" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();" title="Ir a aex"
+              class="inline-flex flex-col items-center hover:opacity-80 transition leading-none">
+              <span class="text-[#3B9AD9] font-black text-base sm:text-lg tracking-tighter lowercase -mb-0.5">aex</span>
+              <span class="text-[6px] font-semibold text-[#3B9AD9] tracking-tight">acortando distancias</span>
+            </a>
+
+            <!-- NSA -->
+            <a href="https://www.nsa.com.py/" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();" title="Ir a NSA"
+              class="inline-flex flex-col items-center hover:opacity-80 transition leading-none">
+              <div class="relative inline-flex items-center">
+                <span class="text-[#0B3C8C] font-black italic text-sm sm:text-base tracking-tighter">NSA</span>
+                <span class="w-[2px] h-4 bg-[#E30613] rotate-[18deg] -ml-1.5 rounded-full"></span>
+              </div>
+              <span class="w-full h-[1.5px] bg-[#E30613] mt-[1px]"></span>
+            </a>
+
+            <!-- TSi -->
+            <a href="https://www.tsi.com.py/" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();" title="Ir a TSi"
+              class="inline-flex flex-col items-center hover:opacity-80 transition leading-none">
+              <div class="inline-flex items-center gap-0.5">
+                <span class="text-[#F97316] font-black italic text-sm sm:text-base tracking-tighter">T</span>
+                <span class="inline-flex flex-col items-center justify-center bg-slate-900 text-white rounded-[2px] px-[2px] py-[1px] -skew-x-12">
+                  <span class="text-[9px] font-black leading-none">S</span>
+                </span>
+                <span class="text-[#F97316] font-black italic text-sm sm:text-base tracking-tighter">i</span>
+              </div>
+              <span class="text-[5.5px] font-extrabold text-slate-900 tracking-wide">TRANSPORTADORA</span>
+              <span class="text-[6px] font-black italic text-[#F97316] -mt-[1px]">San Ignacio</span>
+            </a>
+          </div>
+        `,
+        iconHtml: ''
+      },
+      pickup: {
+        id: 'pickup',
+        title: 'RETIROS DEL DEPÓSITO*',
+        subLabel: '',
+        timeLabel: 'AM - PM',
+        headerBg: 'bg-amber-400 text-blue-950',
+        subBg: 'bg-gradient-to-b from-amber-100 to-yellow-50 text-blue-950',
+        border: 'border-amber-400',
+        badgeClass: 'bg-amber-50 border-amber-300 text-amber-800',
+        paymentLabel: 'PAGO AL RECIBIR',
+        paymentSlantBg: 'bg-[#D99B00] text-slate-950',
+        paymentSummaryBadge: 'bg-amber-500/20 text-amber-300 border border-amber-500/40',
+        zeroLabel: 'Sin Costo. (Gs. 0)',
+        carriers: 'GADGET DEPÓSITOS',
+        logosHtml: `
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-blue-950 text-white shadow-sm">
+            <span class="w-5 h-5 rounded-md bg-amber-400 text-blue-950 flex items-center justify-center text-[10px] font-black">
+              <i class="fa-solid fa-warehouse"></i>
+            </span>
+            <span class="text-xs font-black tracking-wide">GADGET <span class="text-amber-300">DEPÓSITOS</span></span>
+          </div>
+        `,
+        iconHtml: ''
       }
     };
 
-    window.cloudStoreReadyPromise = window.cloudStore.init();
-  </script>
-
-  <script>
-    /**
-     * Clave de almacenamiento local para persistir la configuración de Gadget Store
-     */
-    const STORAGE_KEY = 'gadget_store_presupuesto_v1';
-
-    /**
-     * Definición base de los 4 métodos de envío
-     */
-    const SHIPPING_META = [
-      {
-        id: 'flash',
-        name: 'Flash',
-        subtitle: 'Envío al Instante',
-        carriers: 'Uber, Bolt, PedidosYa',
-        logosHtml: `
-          <span class="inline-flex items-center px-2 py-0.5" title="Uber">
-            <svg width="56" height="24" viewBox="0 0 42 18" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Uber">
-              <text x="21" y="14" text-anchor="middle" fill="#000000" font-family="Inter, sans-serif" font-size="14" font-weight="700" letter-spacing="-0.03em">Uber</text>
-            </svg>
-          </span>
-          <span class="inline-flex items-center px-2 py-0.5" title="Bolt">
-            <svg width="54" height="24" viewBox="0 0 40 18" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Bolt">
-              <text x="20" y="13.5" text-anchor="middle" fill="#21C063" font-family="Inter, sans-serif" font-size="14.5" font-weight="900" letter-spacing="-0.03em">Bolt</text>
-              <circle cx="17.2" cy="15.8" r="1.5" fill="#21C063"/>
-            </svg>
-          </span>
-          <span class="inline-flex items-center gap-1.5 px-2 py-0.5" title="PedidosYa">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <path d="M4 5C4 3.9 4.9 3 6 3H14.5C18 3 20.5 5.2 20.5 8.5C20.5 11.8 18 14 14.5 14H9.5L8 20H4L6.2 9.5H14C15.4 9.5 16.3 8.9 16.3 8C16.3 7.1 15.4 6.5 14 6.5H4V5Z" fill="#EA044E"/>
-            </svg>
-            <span class="text-[15px] font-extrabold italic tracking-tight leading-none" style="color:#EA044E;">PedidosYa</span>
-          </span>
-        `,
-        payment: 'PAGO ANTICIPADO',
-        paymentType: 'prepaid',
-        icon: 'fa-bolt',
-        iconColor: 'text-amber-500 bg-amber-100',
-        zeroLabel: 'Costo según zona'
-      },
-      {
-        id: 'express',
-        name: 'Express',
-        subtitle: 'Lo recibís en 12 a 24 horas',
-        carriers: 'Gadget Envíos',
-        logosHtml: `
-          <span class="inline-flex flex-col items-center justify-center px-2 py-1" title="Gadget Envíos">
-            <svg width="46" height="33" viewBox="0 0 36 26" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <path d="M1 8H7M2 13H6M4 18H8" stroke="#1E3A8A" stroke-width="2" stroke-linecap="round"/>
-              <path d="M12 8L22 3L32 8V18L22 23L12 18V8Z" fill="#1D4ED8" stroke="#0F172A" stroke-width="1"/>
-              <path d="M12 8L22 13L32 8" stroke="#93C5FD" stroke-width="1.5"/>
-              <path d="M22 13V23" stroke="#93C5FD" stroke-width="1.5"/>
-            </svg>
-            <span class="text-[13px] font-black tracking-tight text-blue-950 leading-none mt-1">GADGET <span class="text-blue-700">ENVÍOS</span></span>
-          </span>
-        `,
-        payment: 'PAGO AL RECIBIR',
-        paymentType: 'cod',
-        icon: 'fa-motorcycle',
-        iconColor: 'text-sky-600 bg-sky-100',
-        zeroLabel: 'Gratis (Gs. 0)'
-      },
-      {
-        id: 'standard',
-        name: 'Standard',
-        subtitle: 'Lo recibís en 24 a 72 horas',
-        carriers: 'RYSA Encomiendas, aex, NSA Nuestra Señora de la Asunción, TSi Transportadora San Ignacio',
-        logosHtml: `
-          <span class="inline-flex flex-col items-center px-1.5 py-0.5" title="RYSA Encomiendas">
-            <span class="text-[14px] font-black italic tracking-tighter text-red-600 leading-none border-l-2 border-red-600 pl-1">RYSA</span>
-            <span class="text-[7px] font-extrabold text-blue-950 uppercase tracking-wider leading-none mt-0.5">Encomiendas</span>
-          </span>
-          <span class="inline-flex flex-col items-center px-1.5 py-0.5" title="aex">
-            <span class="text-[15.5px] font-black tracking-tight leading-none" style="color:#0284C7;">aex</span>
-            <span class="text-[7px] font-semibold text-sky-600 leading-none">acortando distancias</span>
-          </span>
-          <span class="inline-flex flex-col items-center px-1.5 py-0.5" title="NSA Nuestra Señora de la Asunción">
-            <span class="text-[15.5px] font-black italic tracking-tight text-blue-900 leading-none">NSA</span>
-            <span class="text-[6.5px] font-bold text-red-600 leading-none mt-0.5">Ntra. Sra. de la Asunción</span>
-          </span>
-          <span class="inline-flex flex-col items-center px-1.5 py-0.5" title="TSi Transportadora San Ignacio">
-            <span class="text-[14px] font-black italic tracking-tight leading-none text-slate-900 border-t-2 border-orange-500 pt-0.5">TS<span class="text-amber-500">i</span></span>
-            <span class="text-[7px] font-bold text-slate-600 uppercase leading-none">San Ignacio</span>
-          </span>
-        `,
-        payment: 'PAGO ANTICIPADO',
-        paymentType: 'prepaid',
-        icon: 'fa-truck',
-        iconColor: 'text-indigo-600 bg-indigo-100',
-        zeroLabel: 'Gratis (Gs. 0)'
-      },
-      {
-        id: 'retiro',
-        name: 'Retiro del Depósito',
-        subtitle: 'Horario AM-PM',
-        carriers: 'Gadget Depósitos',
-        logosHtml: `
-          <span class="inline-flex flex-col items-center justify-center px-2 py-1" title="Gadget Depósitos">
-            <svg width="46" height="33" viewBox="0 0 36 26" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <path d="M1 10H6M2 15H5" stroke="#1E3A8A" stroke-width="2" stroke-linecap="round"/>
-              <path d="M8 11L20 4L32 11V22H8V11Z" fill="#1D4ED8"/>
-              <rect x="14" y="13" width="12" height="9" fill="#93C5FD"/>
-              <rect x="16" y="16" width="3.5" height="6" fill="#1E3A8A"/>
-              <rect x="20.5" y="16" width="3.5" height="6" fill="#1E3A8A"/>
-            </svg>
-            <span class="text-[13px] font-black tracking-tight text-blue-950 leading-none mt-1">GADGET <span class="text-blue-700">DEPÓSITOS</span></span>
-          </span>
-        `,
-        payment: 'PAGO AL RECIBIR',
-        paymentType: 'cod',
-        icon: 'fa-store',
-        iconColor: 'text-emerald-600 bg-emerald-100',
-        zeroLabel: 'Sin Costo. (Gs. 0)'
-      }
-    ];
-
-    function getDefaultState() {
-      return {
-        validity: '48 horas',
-        whatsapp: '595991915007',
-        clientName: '',
-        clientAddress: '',
-        selectedShipping: 'express',
-        shippingCosts: {
-          flash: 0,
-          express: 25000,
-          standard: 35000,
-          retiro: 0
-        },
-        items: [
-          {
-            id: 'item-' + Date.now() + '-1',
-            name: 'Auricular Gaming Inalámbrico',
-            qty: 1,
-            price: 350000,
-            image: ''
-          },
-          {
-            id: 'item-' + Date.now() + '-2',
-            name: 'Adaptador USB-C Multipuerto',
-            qty: 1,
-            price: 185000,
-            image: ''
-          }
-        ]
-      };
+    function getTodayFormatted() {
+      const d = new Date();
+      return String(d.getDate()).padStart(2, '0') + '/' +
+             String(d.getMonth() + 1).padStart(2, '0') + '/' +
+             d.getFullYear();
     }
 
-    function loadState() {
+    const DEFAULT_STATE = {
+      date: getTodayFormatted(),
+      validity: '48 horas',
+      clientName: '',
+      whatsapp: '595991915007',
+      selectedShipping: 'express',
+      items: [
+        { name: 'Auriculares Inalámbricos Pro', qty: 1, price: 185000 },
+        { name: 'Cargador Rápido 20W USB-C', qty: 1, price: 95000 }
+      ],
+      shippingCosts: {
+        flash: 22000,
+        express: 25000,
+        standard: 26000,
+        pickup: 0
+      }
+    };
+
+    function loadLocalState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return getDefaultState();
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
         const parsed = JSON.parse(raw);
-        const defaults = getDefaultState();
         return {
-          ...defaults,
+          ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
           ...parsed,
+          whatsapp: (!parsed.whatsapp || parsed.whatsapp === '595981123456') ? '595991915007' : parsed.whatsapp,
           shippingCosts: {
-            ...defaults.shippingCosts,
+            ...DEFAULT_STATE.shippingCosts,
             ...(parsed.shippingCosts || {})
-          },
-          items: Array.isArray(parsed.items) ? parsed.items : defaults.items
+          }
         };
       } catch (e) {
-        console.warn('No se pudo cargar desde localStorage:', e);
-        return getDefaultState();
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
       }
     }
 
-    let state = loadState();
-    let toastTimer = null;
-    let isSharedLinkMode = false;
-    let currentGeneratedLink = '';
-
-    function encodeStateToBase64(obj) {
-      const jsonStr = JSON.stringify(obj);
-      const utf8Bytes = new TextEncoder().encode(jsonStr);
-      let binary = '';
-      for (let i = 0; i < utf8Bytes.length; i++) {
-        binary += String.fromCharCode(utf8Bytes[i]);
-      }
-      return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-    }
-
-    function decodeStateFromBase64(b64) {
-      let normalized = b64.replace(/-/g, '+').replace(/_/g, '/');
-      while (normalized.length % 4) {
-        normalized += '=';
-      }
-      const binary = atob(normalized);
-      const bytes = new Uint8Array(binary.length);
-      for (let i = 0; i < binary.length; i++) {
-        bytes[i] = binary.charCodeAt(i);
-      }
-      const jsonStr = new TextDecoder().decode(bytes);
-      return JSON.parse(jsonStr);
-    }
-
-    function applyQuoteData(data) {
-      const defaults = getDefaultState();
-      state = {
-        ...defaults,
-        validity: data.v ?? defaults.validity,
-        whatsapp: data.w ?? defaults.whatsapp,
-        clientName: data.c ?? '',
-        clientAddress: data.a ?? '',
-        selectedShipping: data.s ?? defaults.selectedShipping,
-        shippingCosts: {
-          ...defaults.shippingCosts,
-          ...(data.sc || {})
-        },
-        items: Array.isArray(data.i) && data.i.length > 0
-          ? data.i.map((it, idx) => ({
-              id: 'shared-' + idx,
-              name: it.n || 'Producto',
-              qty: Math.max(1, Number(it.q) || 1),
-              price: Math.max(0, Number(it.p) || 0),
-              image: it.img || ''
-            }))
-          : defaults.items
-      };
-    }
-
-    function tryLoadFromUrlHash() {
-      const hash = window.location.hash || '';
-      if (!hash.startsWith('#p=')) return false;
-
-      const encoded = hash.slice(3).trim();
-      if (!encoded) return false;
-
-      try {
-        const data = decodeStateFromBase64(encoded);
-        applyQuoteData(data);
-        return true;
-      } catch (e) {
-        console.warn('No se pudo leer el presupuesto desde el enlace:', e);
-        showToast('El enlace del presupuesto no es válido o está incompleto', 'error');
-        return false;
-      }
-    }
-
-    async function generateClientLink() {
-      const payload = {
-        v: state.validity || '48 horas',
-        w: (state.whatsapp || '595991915007').replace(/[^0-9]/g, ''),
-        c: state.clientName || '',
-        a: state.clientAddress || '',
-        s: state.selectedShipping || 'express',
-        sc: state.shippingCosts,
-        i: state.items.map(item => ({
-          n: item.name || 'Producto',
-          q: Math.max(1, Number(item.qty) || 1),
-          p: Math.max(0, Number(item.price) || 0),
-          img: (item.image || '').trim()
-        }))
-      };
-
-      const baseUrl = window.location.href.split('#')[0].split('?')[0];
-      let usedCloud = false;
-
-      if (window.cloudStoreReadyPromise) {
-        try { await window.cloudStoreReadyPromise; } catch (_) {}
-      }
-      if (window.cloudStore && window.cloudStore.enabled) {
-        try {
-          const shortId = 'GS-' + Date.now().toString(36).toUpperCase().slice(-5);
-          const savedId = await window.cloudStore.saveQuote(shortId, payload);
-          if (savedId) {
-            currentGeneratedLink = `${baseUrl}?id=${encodeURIComponent(savedId)}`;
-            usedCloud = true;
-          }
-        } catch (err) {
-          console.warn('Error al guardar en la nube, usando respaldo #p=...:', err);
-        }
-      }
-
-      if (!usedCloud) {
-        const encoded = encodeStateToBase64(payload);
-        currentGeneratedLink = `${baseUrl}#p=${encoded}`;
-      }
-
-      const linkInput = document.getElementById('generated-client-link');
-      const linkBox = document.getElementById('share-link-box');
-      const warningBox = document.getElementById('share-link-warning');
-
-      linkInput.value = currentGeneratedLink;
-      linkBox.classList.remove('hidden');
-
-      const isNonPublicHost =
-        window.location.protocol === 'file:' ||
-        window.location.protocol === 'about:' ||
-        window.location.protocol === 'blob:' ||
-        window.location.origin === 'null' ||
-        window.location.href.includes('srcdoc');
-
-      if (isNonPublicHost) {
-        warningBox.classList.remove('hidden');
-      } else {
-        warningBox.classList.add('hidden');
-      }
-
-      showToast(usedCloud ? '¡Link corto generado!' : '¡Link generado! Ya podés probarlo o enviarlo');
-    }
+    let state = loadLocalState();
 
     function saveState() {
       try {
@@ -880,516 +495,338 @@
       }
     }
 
-    function normalizeImageUrl(url) {
-      const trimmed = String(url || '').trim();
-      if (!trimmed) return '';
-      if (trimmed.startsWith('data:image/')) return trimmed;
-
-      const driveMatch = trimmed.match(/drive\.google\.com\/file\/d\/([^\/?#]+)/i) ||
-                         trimmed.match(/drive\.google\.com\/open\?id=([^&#]+)/i);
-      if (driveMatch && driveMatch[1]) {
-        return `https://drive.google.com/thumbnail?id=${driveMatch[1]}&sz=w400`;
-      }
-      return trimmed;
-    }
-
     function formatGs(amount) {
-      const num = Math.round(Number(amount) || 0);
-      return 'Gs. ' + num.toLocaleString('es-PY');
+      const n = Number(amount) || 0;
+      return 'Gs. ' + n.toLocaleString('es-PY');
     }
 
-    function calculateSubtotal() {
-      return state.items.reduce((sum, item) => {
+    function getSubtotal() {
+      return (state.items || []).reduce((sum, item) => {
         const qty = Math.max(0, Number(item.qty) || 0);
         const price = Math.max(0, Number(item.price) || 0);
         return sum + qty * price;
       }, 0);
     }
 
-    function getSelectedShippingInfo() {
-      const meta = SHIPPING_META.find(s => s.id === state.selectedShipping) || SHIPPING_META[0];
-      const cost = Math.max(0, Number(state.shippingCosts[meta.id]) || 0);
-      return { ...meta, cost };
+    function getShippingCost(key) {
+      return Math.max(0, Number((state.shippingCosts && state.shippingCosts[key]) || 0));
     }
 
-    function getFormattedDate() {
-      const now = new Date();
-      const d = String(now.getDate()).padStart(2, '0');
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const y = now.getFullYear();
-      return `${d}/${m}/${y}`;
+    function getShippingDisplay(key) {
+      const meta = SHIPPING_META[key];
+      const cost = getShippingCost(key);
+      if (cost === 0 && meta && meta.zeroLabel) return meta.zeroLabel;
+      return formatGs(cost);
+    }
+
+    function buildSummaryMessage() {
+      const subtotal = getSubtotal();
+      const shipKey = state.selectedShipping || 'express';
+      const meta = SHIPPING_META[shipKey] || SHIPPING_META.express;
+      const shipCost = getShippingCost(shipKey);
+      const total = subtotal + shipCost;
+
+      const lines = [
+        'Hola *Gadget Store*! Quiero confirmar este presupuesto:',
+        ''
+      ];
+      if (state.clientName && state.clientName.trim()) {
+        lines.push(`*Cliente:* ${state.clientName.trim()}`);
+      }
+      lines.push(`*Fecha:* ${state.date || getTodayFormatted()}`);
+      lines.push(`*Validez:* ${state.validity || '48 horas'}`);
+      lines.push('');
+      lines.push('*Productos:*');
+      (state.items || []).forEach((item) => {
+        const qty = Math.max(0, Number(item.qty) || 0);
+        const price = Math.max(0, Number(item.price) || 0);
+        lines.push(`• ${qty}x ${item.name || 'Producto'} — ${formatGs(qty * price)}`);
+      });
+      lines.push('');
+      lines.push(`*Subtotal:* ${formatGs(subtotal)}`);
+      lines.push(`*Envío:* ${meta.title} (${getShippingDisplay(shipKey)})`);
+      lines.push(`*Modalidad de pago:* ${meta.paymentLabel}`);
+      if (shipKey === 'flash' && shipCost === 0) {
+        lines.push(`*Total estimado:* ${formatGs(subtotal)} + envío según zona`);
+      } else {
+        lines.push(`*Total a pagar:* ${formatGs(total)}`);
+      }
+      return lines.join('\n');
     }
 
     function showToast(message, type = 'success') {
       const toast = document.getElementById('toast');
-      const toastMsg = document.getElementById('toast-message');
-      const toastIcon = document.getElementById('toast-icon');
-      if (!toast || !toastMsg || !toastIcon) return;
+      const msgEl = document.getElementById('toast-message');
+      const iconEl = document.getElementById('toast-icon');
+      if (!toast || !msgEl || !iconEl) return;
 
-      toastMsg.textContent = message;
-      toastIcon.className = type === 'error'
+      msgEl.textContent = message;
+      iconEl.className = type === 'error'
         ? 'fa-solid fa-circle-exclamation text-rose-400'
         : 'fa-solid fa-circle-check text-emerald-400';
 
       toast.classList.add('show');
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2600);
     }
 
     function switchMode(mode) {
-      const clientView = document.getElementById('view-client');
-      const sellerView = document.getElementById('view-seller');
+      const viewClient = document.getElementById('view-client');
+      const viewSeller = document.getElementById('view-seller');
       const tabClient = document.getElementById('tab-client');
       const tabSeller = document.getElementById('tab-seller');
 
       if (mode === 'seller') {
-        clientView.classList.add('hidden');
-        sellerView.classList.remove('hidden');
-        tabSeller.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-indigo-600 text-white shadow-sm';
-        tabClient.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 text-slate-300 hover:text-white';
+        if (viewClient) viewClient.classList.add('hidden');
+        if (viewSeller) viewSeller.classList.remove('hidden');
+        if (tabSeller) tabSeller.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-indigo-600 text-white shadow-sm';
+        if (tabClient) tabClient.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 text-slate-300 hover:text-white';
         renderSellerView();
       } else {
-        sellerView.classList.add('hidden');
-        clientView.classList.remove('hidden');
-        tabClient.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-indigo-600 text-white shadow-sm';
-        tabSeller.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 text-slate-300 hover:text-white';
+        if (viewSeller) viewSeller.classList.add('hidden');
+        if (viewClient) viewClient.classList.remove('hidden');
+        if (tabClient) tabClient.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-indigo-600 text-white shadow-sm';
+        if (tabSeller) tabSeller.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 text-slate-300 hover:text-white';
         renderClientView();
       }
-    }
-
-    function copyGeneratedLink() {
-      const linkInput = document.getElementById('generated-client-link');
-      if (!linkInput || !linkInput.value) return;
-      copyText(linkInput.value, '¡Link copiado!');
-    }
-
-    function testGeneratedLink() {
-      if (!currentGeneratedLink) return;
-      const hashIndex = currentGeneratedLink.indexOf('#p=');
-      if (hashIndex !== -1) {
-        window.location.hash = currentGeneratedLink.slice(hashIndex);
-        initFromHashOrDefault();
-        showToast('Vista previa del link del cliente');
-      } else {
-        isSharedLinkMode = true;
-        const modeTabs = document.getElementById('mode-tabs');
-        if (modeTabs) modeTabs.classList.add('hidden');
-        switchMode('client');
-        showToast('Vista previa del link del cliente');
-      }
-    }
-
-    function sendLinkViaWhatsApp() {
-      if (!currentGeneratedLink) return;
-      const msg = `Hola! Te paso el presupuesto de *Gadget Store* para que puedas elegir tu tipo de envío y confirmar tu pedido:\n\n${currentGeneratedLink}`;
-      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function renderClientView() {
-      document.getElementById('client-date').textContent = getFormattedDate();
-      document.getElementById('client-validity').textContent = state.validity || '48 horas';
+      const dateEl = document.getElementById('client-date');
+      const validityEl = document.getElementById('client-validity');
+      const nameWrap = document.getElementById('client-header-name-wrap');
+      const nameEl = document.getElementById('client-header-name');
 
-      const headerNameWrap = document.getElementById('client-header-name-wrap');
-      const headerName = document.getElementById('client-header-name');
-      if (state.clientName && state.clientName.trim()) {
-        headerName.textContent = state.clientName.trim();
-        headerNameWrap.classList.remove('hidden');
-      } else {
-        headerNameWrap.classList.add('hidden');
+      if (dateEl) dateEl.textContent = state.date || getTodayFormatted();
+      if (validityEl) validityEl.textContent = state.validity || '48 horas';
+      if (nameWrap && nameEl) {
+        if (state.clientName && state.clientName.trim()) {
+          nameEl.textContent = state.clientName.trim();
+          nameWrap.classList.remove('hidden');
+        } else {
+          nameWrap.classList.add('hidden');
+        }
       }
 
       const itemsList = document.getElementById('client-items-list');
-      if (!state.items || state.items.length === 0) {
-        itemsList.innerHTML = `<p class="text-xs text-slate-400 py-3 text-center">No hay productos cargados.</p>`;
-      } else {
-        itemsList.innerHTML = state.items.map(item => {
-          const qty = Math.max(0, Number(item.qty) || 0);
-          const price = Math.max(0, Number(item.price) || 0);
-          const lineTotal = qty * price;
-          const imgUrl = normalizeImageUrl(item.image);
-
-          return `
-            <div class="py-2.5 flex items-center gap-3">
-              ${imgUrl ? `
-                <img
-                  src="${escapeAttr(imgUrl)}"
-                  alt="${escapeAttr(item.name || 'Producto')}"
-                  referrerpolicy="no-referrer"
-                  class="w-12 h-12 rounded-xl object-cover border border-slate-200 bg-white shrink-0"
-                  onerror="this.onerror=null;this.src='https://placehold.co/64x64/e2e8f0/94a3b8?text=IMG';"
-                />
-              ` : `
-                <div class="w-12 h-12 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 shrink-0">
-                  <i class="fa-solid fa-box text-sm"></i>
+      if (itemsList) {
+        if (!state.items || state.items.length === 0) {
+          itemsList.innerHTML = '<p class="text-sm text-slate-400 py-3 text-center">No hay productos cargados.</p>';
+        } else {
+          itemsList.innerHTML = state.items.map((item) => {
+            const qty = Math.max(0, Number(item.qty) || 0);
+            const price = Math.max(0, Number(item.price) || 0);
+            return `
+              <div class="py-2.5 flex items-center justify-between gap-3 text-sm">
+                <div class="min-w-0">
+                  <p class="font-semibold text-slate-800 truncate">${escapeHtml(item.name || 'Producto')}</p>
+                  <p class="text-xs text-slate-500">${qty} x ${formatGs(price)}</p>
                 </div>
-              `}
-              <div class="flex-1 min-w-0">
-                <p class="text-sm font-semibold text-slate-800 leading-snug">${escapeHtml(item.name || 'Producto')}</p>
-                <p class="text-xs text-slate-500">${qty} x ${formatGs(price)}</p>
+                <span class="font-bold text-slate-900 shrink-0">${formatGs(qty * price)}</span>
               </div>
-              <span class="text-sm font-bold text-slate-900 shrink-0">${formatGs(lineTotal)}</span>
-            </div>
+            `;
+          }).join('');
+        }
+      }
+
+      const subtotal = getSubtotal();
+      const subtotalEl = document.getElementById('client-subtotal');
+      if (subtotalEl) subtotalEl.textContent = formatGs(subtotal);
+
+      const shipContainer = document.getElementById('shipping-options-container');
+      if (shipContainer) {
+        shipContainer.innerHTML = Object.keys(SHIPPING_META).map((key) => {
+          const meta = SHIPPING_META[key];
+          const isSelected = state.selectedShipping === key;
+          const displayPrice = getShippingDisplay(key);
+          return `
+            <button
+              type="button"
+              onclick="selectShipping('${key}')"
+              class="radio-card ${isSelected ? 'selected' : ''} w-full text-left rounded-2xl border-2 ${meta.border} bg-white overflow-hidden grid grid-cols-12 min-h-[100px] shadow-sm focus:outline-none"
+            >
+              <div class="col-span-4 flex flex-col">
+                <div class="${meta.headerBg} px-2 py-1.5 text-center font-extrabold text-[10px] sm:text-[11px] leading-tight">
+                  ${meta.iconHtml}${meta.title}
+                </div>
+                <div class="${meta.subBg} flex-1 flex flex-col items-center justify-center text-center px-1 py-2">
+                  ${meta.subLabel ? `<span class="text-[9px] font-bold">${meta.subLabel}</span>` : ''}
+                  <span class="text-xs font-black">${meta.timeLabel}</span>
+                </div>
+              </div>
+              <div class="col-span-8 flex flex-col justify-between">
+                <div class="flex items-center justify-between px-2.5 pt-2">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border font-extrabold text-xs sm:text-sm ${meta.badgeClass}">
+                    ${displayPrice}
+                  </span>
+                  <span class="w-4 h-4 rounded-full border-2 ${isSelected ? 'border-blue-900 bg-blue-900' : 'border-slate-300'} flex items-center justify-center shrink-0">
+                    ${isSelected ? '<i class="fa-solid fa-check text-white text-[8px]"></i>' : ''}
+                  </span>
+                </div>
+                <div class="px-2.5 py-1 text-center">${meta.logosHtml}</div>
+                <div class="flex justify-end">
+                  <div class="ship-slant ${meta.paymentSlantBg} pl-5 pr-2.5 py-1 text-[9.5px] font-black">${meta.paymentLabel}</div>
+                </div>
+              </div>
+            </button>
           `;
         }).join('');
       }
 
-      const subtotal = calculateSubtotal();
-      document.getElementById('client-subtotal').textContent = formatGs(subtotal);
+      const selKey = state.selectedShipping || 'express';
+      const selMeta = SHIPPING_META[selKey] || SHIPPING_META.express;
+      const shipCost = getShippingCost(selKey);
+      const total = subtotal + shipCost;
 
-      const themeMap = {
-        flash: {
-          border: 'border-emerald-600',
-          headerBg: 'bg-emerald-600 text-white',
-          headerIcon: '<i class="fa-solid fa-bolt text-yellow-300 mr-1"></i>',
-          leftBg: 'bg-gradient-to-b from-emerald-100 to-emerald-50 text-blue-950',
-          leftTop: 'ENVÍO AL',
-          leftMain: 'INSTANTE',
-          badgeBg: 'bg-[#16A34A] text-white',
-          badgeIcon: 'fa-credit-card',
-          priceText: 'text-emerald-800 bg-emerald-50 border border-emerald-300'
-        },
-        express: {
-          border: 'border-orange-500',
-          headerBg: 'bg-orange-500 text-white',
-          headerIcon: '',
-          leftBg: 'bg-gradient-to-b from-orange-200 to-orange-100 text-orange-900',
-          leftTop: 'LO RECIBÍS EN',
-          leftMain: '12 A 24 HORAS',
-          badgeBg: 'bg-[#D99B00] text-slate-950',
-          badgeIcon: 'fa-money-bill-wave',
-          priceText: 'text-orange-800 bg-orange-50 border border-orange-300'
-        },
-        standard: {
-          border: 'border-red-600',
-          headerBg: 'bg-red-600 text-white',
-          headerIcon: '',
-          leftBg: 'bg-gradient-to-b from-red-200 to-rose-100 text-red-900',
-          leftTop: 'LO RECIBÍS EN',
-          leftMain: '24 A 72 HORAS',
-          badgeBg: 'bg-[#16A34A] text-white',
-          badgeIcon: 'fa-credit-card',
-          priceText: 'text-red-800 bg-red-50 border border-red-300'
-        },
-        retiro: {
-          border: 'border-amber-400',
-          headerBg: 'bg-amber-400 text-blue-950',
-          headerIcon: '',
-          leftBg: 'bg-gradient-to-b from-amber-100 to-yellow-50 text-blue-950',
-          leftTop: '',
-          leftMain: 'AM - PM',
-          badgeBg: 'bg-[#D99B00] text-slate-950',
-          badgeIcon: 'fa-money-bill-wave',
-          priceText: 'text-amber-800 bg-amber-50 border border-amber-300'
-        }
-      };
+      const payBadge = document.getElementById('summary-payment-badge');
+      if (payBadge) {
+        payBadge.textContent = selMeta.paymentLabel;
+        payBadge.className = `inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-extrabold px-2.5 py-1 rounded-full tracking-wide ${selMeta.paymentSummaryBadge}`;
+      }
+      const sumSub = document.getElementById('summary-subtotal');
+      const sumShipLabel = document.getElementById('summary-shipping-label');
+      const sumShipCost = document.getElementById('summary-shipping-cost');
+      const sumNote = document.getElementById('summary-shipping-note');
+      const sumTotal = document.getElementById('summary-total');
 
-      const shippingContainer = document.getElementById('shipping-options-container');
-      shippingContainer.innerHTML = SHIPPING_META.map(ship => {
-        const isSelected = state.selectedShipping === ship.id;
-        const cost = Math.max(0, Number(state.shippingCosts[ship.id]) || 0);
-        const priceDisplay = cost === 0 ? ship.zeroLabel : formatGs(cost);
-        const theme = themeMap[ship.id] || themeMap.flash;
-        const titleText = ship.id === 'retiro' ? 'RETIROS DEL DEPÓSITO*' : ship.name.toUpperCase();
-
-        return `
-          <label
-            onclick="selectShipping('${ship.id}')"
-            class="radio-card cursor-pointer rounded-2xl border-2 ${theme.border} bg-white overflow-hidden grid grid-cols-12 min-h-[108px] ${isSelected ? 'selected' : 'hover:shadow-md'}"
-          >
-            <input
-              type="radio"
-              name="shipping_method"
-              value="${ship.id}"
-              ${isSelected ? 'checked' : ''}
-              class="sr-only"
-            />
-
-            <div class="col-span-4 flex flex-col">
-              <div class="${theme.headerBg} px-2 py-1.5 text-center font-extrabold text-[11px] sm:text-xs leading-tight tracking-wide flex items-center justify-center">
-                ${theme.headerIcon}<span>${titleText}</span>
-              </div>
-              <div class="${theme.leftBg} flex-1 px-1.5 py-2 flex flex-col items-center justify-center text-center">
-                ${theme.leftTop ? `<span class="text-[9px] sm:text-[10px] font-bold opacity-85 leading-tight">${theme.leftTop}</span>` : ''}
-                <span class="text-[11px] sm:text-sm font-black leading-tight mt-0.5">${theme.leftMain}</span>
-              </div>
-            </div>
-
-            <div class="col-span-8 flex flex-col justify-between bg-white relative">
-              <div class="flex items-center justify-between gap-2 px-2.5 pt-2">
-                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-extrabold text-xs sm:text-sm ${theme.priceText}">${priceDisplay}</span>
-                <span class="w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${isSelected ? 'border-blue-900 bg-blue-900' : 'border-slate-300 bg-white'}">
-                  ${isSelected ? '<i class="fa-solid fa-check text-white text-[8px]"></i>' : ''}
-                </span>
-              </div>
-
-              <div class="px-2.5 py-1.5 flex flex-wrap items-center justify-center gap-1.5">
-                ${ship.logosHtml}
-              </div>
-
-              <div class="flex justify-end">
-                <div class="ship-slant ${theme.badgeBg} pl-5 pr-2.5 py-1 flex items-center gap-1.5 text-[9.5px] sm:text-[10px] font-black tracking-wide leading-none">
-                  <i class="fa-solid ${theme.badgeIcon} text-[11px]"></i>
-                  <span>${ship.payment}</span>
-                </div>
-              </div>
-            </div>
-          </label>
-        `;
-      }).join('');
-
-      const selectedShip = getSelectedShippingInfo();
-      const total = subtotal + selectedShip.cost;
-
-      document.getElementById('summary-subtotal').textContent = formatGs(subtotal);
-      document.getElementById('summary-shipping-label').textContent = `• ${selectedShip.name}`;
-      document.getElementById('summary-shipping-cost').textContent = selectedShip.cost === 0 ? selectedShip.zeroLabel : formatGs(selectedShip.cost);
-      document.getElementById('summary-total').textContent = formatGs(total);
-
-      const noteEl = document.getElementById('summary-shipping-note');
-      if (selectedShip.id === 'flash' && selectedShip.cost === 0) {
-        noteEl.classList.remove('hidden');
-      } else {
-        noteEl.classList.add('hidden');
+      if (sumSub) sumSub.textContent = formatGs(subtotal);
+      if (sumShipLabel) sumShipLabel.textContent = `Envío: ${selMeta.title}`;
+      if (sumShipCost) sumShipCost.textContent = getShippingDisplay(selKey);
+      if (sumTotal) sumTotal.textContent = formatGs(total);
+      if (sumNote) {
+        if (selKey === 'flash' && shipCost === 0) sumNote.classList.remove('hidden');
+        else sumNote.classList.add('hidden');
       }
 
-      const paymentBadge = document.getElementById('summary-payment-badge');
-      if (selectedShip.paymentType === 'prepaid') {
-        paymentBadge.className = 'inline-flex items-center gap-1 text-[9px] sm:text-[10px] font-extrabold px-2 py-0.5 rounded-full tracking-wide bg-[#16A34A] text-white';
-        paymentBadge.innerHTML = `<i class="fa-solid fa-circle-check"></i> ${selectedShip.payment}`;
-      } else {
-        paymentBadge.className = 'inline-flex items-center gap-1 text-[9px] sm:text-[10px] font-extrabold px-2 py-0.5 rounded-full tracking-wide bg-[#D99B00] text-white';
-        paymentBadge.innerHTML = `<i class="fa-solid fa-hand-holding-dollar"></i> ${selectedShip.payment}`;
-      }
-
-      // Actualizar enlace directo de WhatsApp en el botón
-      updateWhatsAppHref(document.getElementById('btn-confirm-wa'));
+      updateWhatsAppHref();
     }
 
-    function selectShipping(id) {
-      state.selectedShipping = id;
+    function selectShipping(key) {
+      if (!SHIPPING_META[key]) return;
+      state.selectedShipping = key;
       saveState();
       renderClientView();
     }
 
     function renderSellerView() {
-      document.getElementById('seller-validity').value = state.validity || '';
-      document.getElementById('seller-client-name').value = state.clientName || '';
-      document.getElementById('seller-whatsapp').value = state.whatsapp || '595991915007';
+      const valInput = document.getElementById('seller-validity');
+      const nameInput = document.getElementById('seller-client-name');
+      const waInput = document.getElementById('seller-whatsapp');
+      if (valInput) valInput.value = state.validity || '';
+      if (nameInput) nameInput.value = state.clientName || '';
+      if (waInput) waInput.value = state.whatsapp || '595991915007';
 
-      document.getElementById('seller-items-count').textContent = state.items.length;
-      const itemsList = document.getElementById('seller-items-list');
+      const countEl = document.getElementById('seller-items-count');
+      if (countEl) countEl.textContent = String((state.items || []).length);
 
-      itemsList.innerHTML = state.items.map((item, idx) => `
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-bold uppercase text-slate-400">Producto #${idx + 1}</span>
-            <button
-              type="button"
-              onclick="removeProduct('${item.id}')"
-              class="text-xs font-semibold text-rose-500 hover:text-rose-700 flex items-center gap-1 px-2 py-0.5 rounded-lg hover:bg-rose-50 transition"
-            >
-              <i class="fa-solid fa-trash-can"></i> Eliminar
-            </button>
-          </div>
-          <input
-            type="text"
-            value="${escapeAttr(item.name)}"
-            oninput="updateProduct('${item.id}', 'name', this.value)"
-            placeholder="Nombre del producto"
-            class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
-          />
-          <div class="flex items-center gap-2">
-            <img
-              id="preview-${item.id}"
-              src="${normalizeImageUrl(item.image) ? escapeAttr(normalizeImageUrl(item.image)) : 'https://placehold.co/64x64/e2e8f0/94a3b8?text=IMG'}"
-              alt="Vista previa"
-              referrerpolicy="no-referrer"
-              class="w-10 h-10 rounded-lg object-cover border border-slate-200 bg-white shrink-0"
-              onerror="this.onerror=null;this.src='https://placehold.co/64x64/e2e8f0/94a3b8?text=IMG';"
-            />
-            <input
-              id="img-input-${item.id}"
-              type="url"
-              value="${(item.image || '').startsWith('data:image/') ? '' : escapeAttr(item.image || '')}"
-              oninput="updateProduct('${item.id}', 'image', this.value)"
-              placeholder="${(item.image || '').startsWith('data:image/') ? 'Imagen subida (pegá URL para reemplazar)' : 'URL de la imagen (https://...)'}"
-              class="flex-1 min-w-0 px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            />
-            <label
-              class="px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shrink-0 transition"
-              title="Subir foto desde el dispositivo"
-            >
-              <i class="fa-solid fa-upload text-[11px]"></i>
-              <span class="hidden sm:inline">Subir</span>
+      const listEl = document.getElementById('seller-items-list');
+      if (listEl) {
+        listEl.innerHTML = (state.items || []).map((item, idx) => `
+          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+            <div class="flex items-center gap-2">
               <input
-                type="file"
-                accept="image/*"
-                class="hidden"
-                onchange="handleImageUpload('${item.id}', this)"
+                type="text"
+                value="${escapeAttr(item.name || '')}"
+                oninput="updateItem(${idx}, 'name', this.value)"
+                placeholder="Nombre del producto"
+                class="flex-1 min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
-            </label>
-            ${item.image ? `
               <button
                 type="button"
-                onclick="clearProductImage('${item.id}')"
-                class="p-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs shrink-0 transition"
-                title="Quitar imagen"
+                onclick="removeProduct(${idx})"
+                class="p-2 rounded-lg text-rose-500 hover:bg-rose-100 transition"
+                title="Eliminar producto"
               >
-                <i class="fa-solid fa-xmark"></i>
+                <i class="fa-solid fa-trash-can"></i>
               </button>
-            ` : ''}
-          </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-500 mb-0.5">Cantidad</label>
-              <input
-                type="number"
-                min="1"
-                value="${item.qty}"
-                oninput="updateProduct('${item.id}', 'qty', this.value)"
-                class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
             </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Cantidad</label>
+                <input
+                  type="number"
+                  min="1"
+                  value="${Number(item.qty) || 1}"
+                  oninput="updateItem(${idx}, 'qty', this.value)"
+                  class="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Precio unit. (Gs.)</label>
+                <input
+                  type="number"
+                  min="0"
+                  step="1000"
+                  value="${Number(item.price) || 0}"
+                  oninput="updateItem(${idx}, 'price', this.value)"
+                  class="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const sellerSub = document.getElementById('seller-subtotal');
+      if (sellerSub) sellerSub.textContent = formatGs(getSubtotal());
+
+      const shipList = document.getElementById('seller-shipping-list');
+      if (shipList) {
+        shipList.innerHTML = Object.keys(SHIPPING_META).map((key) => {
+          const meta = SHIPPING_META[key];
+          return `
             <div>
-              <label class="block text-[11px] font-semibold text-slate-500 mb-0.5">Precio Unitario (Gs.)</label>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">${meta.title}</label>
               <input
                 type="number"
                 min="0"
                 step="1000"
-                value="${item.price}"
-                oninput="updateProduct('${item.id}', 'price', this.value)"
-                class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                value="${getShippingCost(key)}"
+                oninput="updateShippingCost('${key}', this.value)"
+                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
-          </div>
-        </div>
-      `).join('');
-
-      document.getElementById('seller-subtotal').textContent = formatGs(calculateSubtotal());
-
-      const shipList = document.getElementById('seller-shipping-list');
-      shipList.innerHTML = SHIPPING_META.map(ship => {
-        const val = Number(state.shippingCosts[ship.id]) || 0;
-        return `
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-            <label class="block text-xs font-bold text-slate-800 mb-1 flex items-center gap-1.5">
-              <i class="fa-solid ${ship.icon} text-indigo-600 text-[11px]"></i>
-              ${ship.name}
-            </label>
-            <input
-              type="number"
-              min="0"
-              step="1000"
-              value="${val}"
-              oninput="updateShippingCost('${ship.id}', this.value)"
-              class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            />
-            <span class="text-[11px] text-slate-400 mt-1 block">${ship.payment}</span>
-          </div>
-        `;
-      }).join('');
+          `;
+        }).join('');
+      }
     }
 
     function updateMeta(field, value) {
-      if (field === 'whatsapp') {
-        state[field] = value.replace(/[^0-9]/g, '');
-      } else {
-        state[field] = value;
-      }
+      state[field] = value;
       saveState();
+      updateWhatsAppHref();
     }
 
     function addProduct() {
-      state.items.push({
-        id: 'item-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
-        name: 'Nuevo Producto',
-        qty: 1,
-        price: 100000,
-        image: ''
-      });
+      if (!Array.isArray(state.items)) state.items = [];
+      state.items.push({ name: 'Nuevo producto', qty: 1, price: 0 });
       saveState();
       renderSellerView();
-      showToast('Producto agregado');
     }
 
-    function updateProduct(id, field, value) {
-      const idx = state.items.findIndex(i => i.id === id);
-      if (idx === -1) return;
-      if (field === 'qty' || field === 'price') {
-        state.items[idx][field] = Math.max(0, Number(value) || 0);
-      } else {
-        state.items[idx][field] = value;
-      }
-      if (field === 'image') {
-        const previewEl = document.getElementById('preview-' + id);
-        if (previewEl) {
-          previewEl.src = normalizeImageUrl(value) || 'https://placehold.co/64x64/e2e8f0/94a3b8?text=IMG';
-        }
-      }
-      saveState();
-      document.getElementById('seller-subtotal').textContent = formatGs(calculateSubtotal());
-    }
-
-    function handleImageUpload(id, inputEl) {
-      const file = inputEl.files && inputEl.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        const img = new Image();
-        img.onload = function () {
-          const maxSize = 220;
-          let width = img.width;
-          let height = img.height;
-
-          if (width > height && width > maxSize) {
-            height = Math.round((height * maxSize) / width);
-            width = maxSize;
-          } else if (height > maxSize) {
-            width = Math.round((width * maxSize) / height);
-            height = maxSize;
-          }
-
-          const canvas = document.createElement('canvas');
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext('2d');
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(0, 0, width, height);
-          ctx.drawImage(img, 0, 0, width, height);
-
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.68);
-          updateProduct(id, 'image', dataUrl);
-          renderSellerView();
-          showToast('Imagen subida y optimizada');
-        };
-        img.onerror = function () {
-          showToast('No se pudo leer esa imagen', 'error');
-        };
-        img.src = e.target.result;
-      };
-      reader.onerror = function () {
-        showToast('Error al cargar el archivo', 'error');
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function clearProductImage(id) {
-      updateProduct(id, 'image', '');
-      renderSellerView();
-      showToast('Imagen quitada');
-    }
-
-    function removeProduct(id) {
-      state.items = state.items.filter(i => i.id !== id);
+    function removeProduct(index) {
+      state.items.splice(index, 1);
       saveState();
       renderSellerView();
-      showToast('Producto eliminado');
     }
 
-    function updateShippingCost(shipId, value) {
-      state.shippingCosts[shipId] = Math.max(0, Number(value) || 0);
+    function updateItem(index, field, value) {
+      if (!state.items[index]) return;
+      state.items[index][field] = (field === 'qty' || field === 'price') ? (Number(value) || 0) : value;
       saveState();
+      const sellerSub = document.getElementById('seller-subtotal');
+      if (sellerSub) sellerSub.textContent = formatGs(getSubtotal());
+      updateWhatsAppHref();
+    }
+
+    function updateShippingCost(key, value) {
+      if (!state.shippingCosts) state.shippingCosts = {};
+      state.shippingCosts[key] = Math.max(0, Number(value) || 0);
+      saveState();
+      updateWhatsAppHref();
     }
 
     function saveAndViewAsClient() {
@@ -1399,64 +836,125 @@
     }
 
     function resetDefaults() {
-      state = getDefaultState();
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      state.date = getTodayFormatted();
       saveState();
       renderSellerView();
       showToast('Datos restablecidos');
     }
 
-    function buildSummaryMessage() {
-      const ship = getSelectedShippingInfo();
-      const subtotal = calculateSubtotal();
-      const total = subtotal + ship.cost;
-      const shipCostText = ship.cost === 0 ? ship.zeroLabel : formatGs(ship.cost);
-
-      const lines = [
-        `🛒 *PRESUPUESTO — Gadget Store*`,
-        `📅 Fecha: ${getFormattedDate()} (Validez: ${state.validity || '48 horas'})`,
-        ``,
-        `*Detalle de productos:*`
-      ];
-
-      state.items.forEach(item => {
-        const qty = Math.max(0, Number(item.qty) || 0);
-        const price = Math.max(0, Number(item.price) || 0);
-        lines.push(`• ${qty}x ${item.name || 'Producto'} — ${formatGs(qty * price)}`);
-      });
-
-      lines.push(``);
-      lines.push(`Subtotal: ${formatGs(subtotal)}`);
-      lines.push(`🚚 Envío: *${ship.name}* (${ship.subtitle}) — ${shipCostText}`);
-      lines.push(`💳 Modalidad: *${ship.payment}*`);
-      lines.push(`💰 *TOTAL: ${formatGs(total)}*${ship.id === 'flash' && ship.cost === 0 ? ' (+ envío según zona)' : ''}`);
-
-      if (state.clientName && state.clientName.trim()) {
-        lines.push(``);
-        lines.push(`👤 Cliente: ${state.clientName.trim()}`);
-      }
-      if (state.clientAddress && state.clientAddress.trim()) {
-        lines.push(`📍 Ciudad / Dirección: ${state.clientAddress.trim()}`);
-      }
-
-      lines.push(``);
-      lines.push(`Quedo atento para confirmar el pedido. ¡Gracias!`);
-
-      return lines.join('\n');
+    function encodeQuoteData(data) {
+      const json = JSON.stringify(data);
+      const bytes = new TextEncoder().encode(json);
+      let binary = '';
+      for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+      return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     }
 
-    /**
-     * Construye la URL más compatible de WhatsApp (api.whatsapp.com) hacia +595991915007
-     */
+    function decodeQuoteData(encoded) {
+      let base64 = encoded.replace(/-/g, '+').replace(/_/g, '/');
+      while (base64.length % 4) base64 += '=';
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+
+    function applyQuoteData(data) {
+      if (!data || typeof data !== 'object') return;
+      state = {
+        ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+        ...data,
+        shippingCosts: {
+          ...DEFAULT_STATE.shippingCosts,
+          ...(data.shippingCosts || {})
+        }
+      };
+    }
+
+    function tryLoadFromUrlHash() {
+      try {
+        const hash = window.location.hash || '';
+        if (!hash.startsWith('#q=')) return false;
+        const encoded = hash.slice(3);
+        if (!encoded) return false;
+        const data = decodeQuoteData(encoded);
+        applyQuoteData(data);
+        return true;
+      } catch (e) {
+        console.warn('Error al leer el enlace:', e);
+        return false;
+      }
+    }
+
+    async function generateClientLink() {
+      saveState();
+      const baseUrl = window.location.href.split('#')[0].split('?')[0];
+      let url = '';
+
+      if (window.cloudStore && window.cloudStore.enabled) {
+        try {
+          const quoteId = 'GS-' + Date.now().toString(36);
+          const savedId = await window.cloudStore.saveQuote(quoteId, state);
+          if (savedId) {
+            url = `${baseUrl}?id=${encodeURIComponent(savedId)}`;
+          }
+        } catch (e) {
+          console.warn('No se pudo guardar en la nube, usando hash local:', e);
+        }
+      }
+
+      if (!url) {
+        const encoded = encodeQuoteData(state);
+        url = `${baseUrl}#q=${encoded}`;
+      }
+
+      const box = document.getElementById('share-link-box');
+      const input = document.getElementById('generated-client-link');
+      const warning = document.getElementById('share-link-warning');
+
+      if (input) input.value = url;
+      if (box) box.classList.remove('hidden');
+      if (warning) {
+        const isLocal = window.location.protocol === 'file:' || window.location.hostname === 'localhost';
+        warning.classList.toggle('hidden', !isLocal);
+      }
+      showToast('Link para cliente generado');
+    }
+
+    function copyGeneratedLink() {
+      const input = document.getElementById('generated-client-link');
+      if (input && input.value) {
+        copyText(input.value, 'Link copiado al portapapeles');
+      }
+    }
+
+    function testGeneratedLink() {
+      const input = document.getElementById('generated-client-link');
+      if (input && input.value) {
+        window.open(input.value, '_blank', 'noopener,noreferrer');
+      }
+    }
+
+    function sendLinkViaWhatsApp() {
+      const input = document.getElementById('generated-client-link');
+      const link = input ? input.value : '';
+      if (!link) {
+        showToast('Primero generá el link', 'error');
+        return;
+      }
+      const greeting = state.clientName ? `Hola ${state.clientName}! ` : 'Hola! ';
+      const msg = `${greeting}Te comparto tu presupuesto interactivo de *Gadget Store* para que elijas tu envío y confirmes tu pedido:\n${link}`;
+      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+    }
+
     function getWhatsAppUrl() {
       const raw = (state.whatsapp || '').replace(/[^0-9]/g, '');
-      const phone = (!raw || raw === '595991915007') ? '595991915007' : raw;
+      const phone = (!raw || raw === '595981123456') ? '595991915007' : raw;
       const text = buildSummaryMessage();
       return `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(text)}`;
     }
 
-    /**
-     * Actualiza el href del botón real <a> para evitar bloqueos de popups en celulares
-     */
     function updateWhatsAppHref(anchorEl) {
       const el = anchorEl || document.getElementById('btn-confirm-wa');
       if (el) {
@@ -1465,17 +963,22 @@
       return true;
     }
 
-    /**
-     * Abre WhatsApp con el mensaje pre-cargado directo al número remitente (+595991915007)
-     */
-    function confirmViaWhatsApp() {
+    function confirmViaWhatsApp(event) {
       const url = getWhatsAppUrl();
-      window.open(url, '_blank', 'noopener,noreferrer');
+      const el = document.getElementById('btn-confirm-wa');
+      if (el) el.href = url;
+
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      if (event) event.preventDefault();
+
+      if (isMobile) {
+        window.location.href = url;
+      } else {
+        window.open(url, '_blank', 'noopener,noreferrer');
+      }
+      return false;
     }
 
-    /**
-     * Copia un texto al portapapeles usando execCommand (compatible con iframes)
-     */
     function copyText(text, successMsg) {
       try {
         const textarea = document.createElement('textarea');
@@ -1502,9 +1005,6 @@
       copyText(getWhatsAppUrl(), 'Enlace de WhatsApp copiado');
     }
 
-    /**
-     * Utilidades de escape para evitar inyección HTML
-     */
     function escapeHtml(str) {
       return String(str || '')
         .replace(/&/g, '&amp;')
@@ -1518,7 +1018,6 @@
       return escapeHtml(str);
     }
 
-    // Inicialización al cargar la página
     async function initFromHashOrDefault() {
       const params = new URLSearchParams(window.location.search);
       const isAdmin = params.get('admin') === '1';
@@ -1549,7 +1048,6 @@
 
       if (tryLoadFromUrlHash() && !isAdmin) {
         isSharedLinkMode = true;
-        // Ocultar toda la barra de pestañas (Cliente / Vendedor) para el cliente
         if (modeTabs) modeTabs.classList.add('hidden');
         switchMode('client');
       } else {
