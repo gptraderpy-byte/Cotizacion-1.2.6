@@ -43,8 +43,8 @@
 </head>
 <body class="min-h-screen text-slate-900 pb-10">
 
-  <!-- BARRA DE PESTAÑAS (Cliente / Vendedor) -->
-  <nav id="mode-tabs" class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-3 py-2.5">
+  <!-- BARRA DE PESTAÑAS (Cliente / Vendedor) - Oculta por defecto para el cliente -->
+  <nav id="mode-tabs" class="hidden sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-3 py-2.5">
     <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 text-white">
         <span class="w-8 h-8 rounded-xl bg-indigo-600 flex items-center justify-center font-black text-sm shadow">G</span>
@@ -141,19 +141,6 @@
             <i class="fa-brands fa-whatsapp text-xl"></i>
             <span>Confirmar pedido por WhatsApp</span>
           </a>
-
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="copySummaryToClipboard()"
-              class="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-slate-200 flex items-center justify-center gap-1.5 transition">
-              <i class="fa-regular fa-copy"></i>
-              <span>Copiar resumen</span>
-            </button>
-            <button type="button" onclick="copyShareableTextLink()"
-              class="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-slate-200 flex items-center justify-center gap-1.5 transition">
-              <i class="fa-solid fa-link"></i>
-              <span>Copiar link WA</span>
-            </button>
-          </div>
         </div>
       </div>
 
@@ -430,11 +417,34 @@
         zeroLabel: 'Sin Costo. (Gs. 0)',
         carriers: 'GADGET DEPÓSITOS',
         logosHtml: `
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-blue-950 text-white shadow-sm">
-            <span class="w-5 h-5 rounded-md bg-amber-400 text-blue-950 flex items-center justify-center text-[10px] font-black">
-              <i class="fa-solid fa-warehouse"></i>
-            </span>
-            <span class="text-xs font-black tracking-wide">GADGET <span class="text-amber-300">DEPÓSITOS</span></span>
+          <div class="inline-flex flex-col items-center justify-center py-0.5 leading-none">
+            <svg viewBox="0 0 96 52" class="h-10 sm:h-11 w-auto" aria-label="Gadget Depósitos">
+              <!-- Líneas de velocidad -->
+              <rect x="3" y="18" width="16" height="3" rx="1.5" fill="#0B2259"/>
+              <rect x="9" y="25" width="12" height="3" rx="1.5" fill="#0B2259"/>
+              <rect x="5" y="32" width="14" height="3" rx="1.5" fill="#0B2259"/>
+              <!-- Pared lateral izquierda -->
+              <polygon points="24,18 42,10 42,46 24,40" fill="#1464C6"/>
+              <!-- Techo -->
+              <polygon points="24,18 42,10 62,4 82,16 42,18" fill="#1D70D5"/>
+              <polygon points="42,18 62,4 82,16 42,18" fill="#0F52BA"/>
+              <!-- Frente del depósito -->
+              <polygon points="42,18 82,16 82,46 42,46" fill="#0A3A8A"/>
+              <!-- Portón abierto oscuro -->
+              <rect x="49" y="24" width="26" height="22" rx="1" fill="#071B4B"/>
+              <!-- Cajas apiladas adentro -->
+              <rect x="52" y="36" width="9" height="9" fill="#1D70D5"/>
+              <rect x="63" y="36" width="9" height="9" fill="#0F52BA"/>
+              <rect x="57" y="27" width="9" height="8" fill="#2B84EA"/>
+              <!-- Cinta/detalle en cajas -->
+              <rect x="56" y="36" width="1.5" height="4" fill="#0A3A8A"/>
+              <rect x="67" y="36" width="1.5" height="4" fill="#071B4B"/>
+              <rect x="61" y="27" width="1.5" height="3.5" fill="#0F52BA"/>
+            </svg>
+            <div class="text-center -mt-0.5">
+              <span class="block text-[12px] sm:text-[13px] font-black text-[#0A2259] tracking-tight leading-none">GADGET</span>
+              <span class="block text-[10px] sm:text-[11px] font-bold text-[#0A2259] tracking-wide leading-tight">DEPÓSITOS</span>
+            </div>
           </div>
         `,
         iconHtml: ''
@@ -1051,12 +1061,14 @@
         if (modeTabs) modeTabs.classList.add('hidden');
         switchMode('client');
       } else {
-        isSharedLinkMode = false;
-        if (modeTabs) modeTabs.classList.remove('hidden');
+        isSharedLinkMode = !isAdmin;
+        if (modeTabs) {
+          modeTabs.classList.toggle('hidden', !isAdmin);
+        }
         if (isAdmin) {
           switchMode('seller');
         } else {
-          renderClientView();
+          switchMode('client');
         }
       }
     }
