@@ -849,6 +849,11 @@
       const sellerSub = document.getElementById('seller-subtotal');
       if (sellerSub) sellerSub.textContent = formatGs(getSubtotal());
 
+      // Asegura que siempre existan los costos de envío antes de renderizar
+      if (!state.shippingCosts || typeof state.shippingCosts !== 'object') {
+        state.shippingCosts = { ...DEFAULT_STATE.shippingCosts };
+      }
+
       const shipListEl = document.getElementById('seller-shipping-list');
       if (shipListEl) {
         shipListEl.innerHTML = Object.keys(SHIPPING_META).map((key) => {
