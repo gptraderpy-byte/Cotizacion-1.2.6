@@ -845,6 +845,33 @@
         `;
         }).join('');
       }
+
+      const sellerSub = document.getElementById('seller-subtotal');
+      if (sellerSub) sellerSub.textContent = formatGs(getSubtotal());
+
+      const shipListEl = document.getElementById('seller-shipping-list');
+      if (shipListEl) {
+        shipListEl.innerHTML = Object.keys(SHIPPING_META).map((key) => {
+          const meta = SHIPPING_META[key];
+          const cost = getShippingCost(key);
+          return `
+            <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-slate-800">${meta.title}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${meta.badgeClass}">${meta.timeLabel}</span>
+              </div>
+              <input
+                type="number"
+                min="0"
+                step="1000"
+                value="${cost}"
+                oninput="updateShippingCost('${key}', this.value)"
+                class="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+          `;
+        }).join('');
+      }
     }
 
     function updateMeta(field, value) {
@@ -928,21 +955,6 @@
         img.src = ev.target.result;
       };
       reader.readAsDataURL(file);
-    }
-
-    function removeProduct(index) {
-      state.items.splice(index, 1);
-      saveState();
-      renderSellerView();
-    }
-
-    function updateItem(index, field, value) {
-      if (!state.items[index]) return;
-      state.items[index][field] = (field === 'qty' || field === 'price') ? (Number(value) || 0) : value;
-      saveState();
-      const sellerSub = document.getElementById('seller-subtotal');
-      if (sellerSub) sellerSub.textContent = formatGs(getSubtotal());
-      updateWhatsAppHref();
     }
 
     function updateShippingCost(key, value) {
